@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>نظام الحفظ والمراجعة - الجدول الأسبوعي الفخم</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-hijri/2.1.0/moment-hijri.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-body: #f4f7fc;
+            --bg-container: #ffffff;
+            --border-light: #e2edf2;
+            --text-primary: #1e2f3e;
+            --text-secondary: #5e7f9e;
+            --header-bg: linear-gradient(135deg, #2c5a7a 0%, #1e3f5a 100%);
+            --header-text: #ffffff;
+            --badge-bg: rgba(255,255,255,0.15);
+            --badge-text: #e0f0ff;
+            --table-header-bg: #f9fcff;
+            --table-border: #e9eef3;
+            --input-border: #d0dee9;
+            --input-bg: #ffffff;
+            --stat-card-bg: #f8fafd;
+            --stat-card-border: #e2edf2;
+            --btn-primary-bg: #2c7a6e;
+            --btn-primary-hover: #1e5f55;
+            --btn-warning-bg: #fff3e0;
+            --btn-warning-border: #ffe0b5;
+            --btn-warning-text: #b86b2c;
+            --btn-danger-bg: #fee9e9;
+            --btn-danger-border: #fcd5d5;
+            --btn-danger-text: #b64545;
+            --btn-pdf-bg: #e8f0fe;
+            --btn-pdf-border: #d0e0f5;
+            --btn-pdf-text: #2c5a7a;
+            --btn-export-bg: #f0ebff;
+            --btn-export-border: #e2d5ff;
+            --btn-export-text: #5e4b8c;
+            --btn-print-bg: #e0f5ee;
+            --btn-print-border: #c5e8df;
+            --btn-print-text: #1f6e5c;
+            --btn-summary-bg: #fef3d6;
+            --btn-summary-border: #fce5b8;
+            --btn-summary-text: #a6662c;
+            --status-msg-bg: #e8f5ed;
+            --status-msg-text: #2c7a6e;
+            --status-completed-bg: #2e9c7a;
+            --status-completed-border: #248068;
+            --status-completed-text: #ffffff;
+            --status-incomplete-bg: #e06868;
+            --status-incomplete-border: #c55555;
+            --status-incomplete-text: #ffffff;
+            --highlight-bg: #fff3cf;
+            --modal-bg: #ffffff;
+            --modal-overlay: rgba(0,0,0,0.4);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        body.dark {
+            --bg-body: #121826;
+            --bg-container: #1e2636;
+            --border-light: #2d3548;
+            --text-primary: #e8ecf2;
+            --text-secondary: #9aaccc;
+            --header-bg: linear-gradient(135deg, #1e3f5a 0%, #152d42 100%);
+            --header-text: #e8ecf2;
+            --badge-bg: rgba(255,255,255,0.1);
+            --badge-text: #cce4f0;
+            --table-header-bg: #262f42;
+            --table-border: #313c52;
+            --input-border: #3a4560;
+            --input-bg: #262f42;
+            --stat-card-bg: #1e2636;
+            --stat-card-border: #2d3548;
+            --btn-primary-bg: #2c7a6e;
+            --btn-primary-hover: #1e5f55;
+            --btn-warning-bg: #3e2a1a;
+            --btn-warning-border: #5a3e24;
+            --btn-warning-text: #f5cb9c;
+            --btn-danger-bg: #3e2222;
+            --btn-danger-border: #5a3030;
+            --btn-danger-text: #f5a0a0;
+            --btn-pdf-bg: #1e2a3e;
+            --btn-pdf-border: #2a3a55;
+            --btn-pdf-text: #aac8e8;
+            --btn-export-bg: #2a2355;
+            --btn-export-border: #3a2e70;
+            --btn-export-text: #c5b5f5;
+            --btn-print-bg: #1a2e28;
+            --btn-print-border: #284238;
+            --btn-print-text: #b5e0d0;
+            --btn-summary-bg: #3e2a15;
+            --btn-summary-border: #5a3e1f;
+            --btn-summary-text: #f5d5a5;
+            --status-msg-bg: #1e2e28;
+            --status-msg-text: #a5cfc0;
+            --status-completed-bg: #2e9c7a;
+            --status-completed-border: #248068;
+            --status-completed-text: #ffffff;
+            --status-incomplete-bg: #b55555;
+            --status-incomplete-border: #9e4444;
+            --status-incomplete-text: #ffffff;
+            --highlight-bg: #4a3a15;
+            --modal-bg: #1e2636;
+            --modal-overlay: rgba(0,0,0,0.6);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.25);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        body {
+            background: var(--bg-body);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+            padding: 2rem;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .elegant-system {
+            max-width: 1450px;
+            margin: 0 auto;
+            background: var(--bg-container);
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .header {
+            background: var(--header-bg);
+            padding: 1.6rem 2rem;
+            backdrop-filter: blur(2px);
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: var(--header-text);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        .badge {
+            background: var(--badge-bg);
+            padding: 0.3rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 400;
+            border-radius: 60px;
+            color: var(--badge-text);
+            backdrop-filter: blur(4px);
+        }
+
+        .sub {
+            margin-top: 0.6rem;
+            color: var(--badge-text);
+            font-size: 0.75rem;
+            opacity: 0.85;
+        }
+
+        .toolbar {
+            padding: 1rem 2rem;
+            background: var(--bg-container);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--stat-card-bg);
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            border: 1px solid var(--stat-card-border);
+            transition: all 0.2s;
+        }
+        .search-group input {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 0;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            outline: none;
+            width: 150px;
+        }
+        .search-group input::placeholder {
+            color: var(--text-secondary);
+        }
+        .search-group button {
+            background: transparent;
+            border: none;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .week-range {
+            background: var(--stat-card-bg);
+            padding: 0.4rem 1.3rem;
+            font-size: 0.75rem;
+            border-radius: 60px;
+            border: 1px solid var(--stat-card-border);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--input-border);
+            padding: 0.45rem 1.3rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            border-radius: 40px;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            position: relative;
+            backdrop-filter: blur(2px);
+        }
+
+        button[data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-primary);
+            color: var(--bg-container);
+            font-size: 0.6rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            white-space: nowrap;
+            z-index: 1000;
+            pointer-events: none;
+            font-weight: normal;
+            box-shadow: var(--shadow-sm);
+        }
+
+        button.primary {
+            background: var(--btn-primary-bg);
+            border-color: var(--btn-primary-bg);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        button.primary:hover { background: var(--btn-primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        button.warning {
+            background: var(--btn-warning-bg);
+            border-color: var(--btn-warning-border);
+            color: var(--btn-warning-text);
+        }
+        button.warning:hover { filter: brightness(0.96); transform: translateY(-1px); }
+
+        button.danger {
+            background: var(--btn-danger-bg);
+            border-color: var(--btn-danger-border);
+            color: var(--btn-danger-text);
+        }
+        button.danger:hover { filter: brightness(0.96); transform: translateY(-1px); }
+
+        button.pdf-btn {
+            background: var(--btn-pdf-bg);
+            border-color: var(--btn-pdf-border);
+            color: var(--btn-pdf-text);
+        }
+        button.pdf-btn:hover { filter: brightness(0.96); transform: translateY(-1px); }
+
+        button.export-btn {
+            background: var(--btn-export-bg);
+            border-color: var(--btn-export-border);
+            color: var(--btn-export-text);
+        }
+
+        button.print-btn {
+            background: var(--btn-print-bg);
+            border-color: var(--btn-print-border);
+            color: var(--btn-print-text);
+        }
+
+        button.summary-btn {
+            background: var(--btn-summary-bg);
+            border-color: var(--btn-summary-border);
+            color: var(--btn-summary-text);
+        }
+
+        .status-msg {
+            font-size: 0.7rem;
+            background: var(--status-msg-bg);
+            padding: 0.3rem 1.2rem;
+            border-radius: 60px;
+            color: var(--status-msg-text);
+            border: 1px solid var(--stat-card-border);
+        }
+
+        .stats-panel {
+            display: flex;
+            gap: 2rem;
+            margin: 1.2rem 2rem;
+            padding: 0.9rem 1.6rem;
+            background: var(--stat-card-bg);
+            border-radius: 48px;
+            border: 1px solid var(--stat-card-border);
+            backdrop-filter: blur(2px);
+        }
+        .stat-card {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+        }
+        .stat-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--btn-primary-bg);
+        }
+
+        .table-wrapper {
+            padding: 0 0 1rem 0;
+            overflow-x: auto;
+        }
+
+        .week-table {
+            min-width: 1300px;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.7rem;
+        }
+
+        .week-table th {
+            background: var(--table-header-bg);
+            padding: 1rem 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--table-border);
+            text-align: center;
+            font-size: 0.75rem;
+        }
+
+        .week-table td {
+            border-bottom: 1px solid var(--table-border);
+            padding: 0.8rem 0.4rem;
+            vertical-align: top;
+        }
+
+        .person-col {
+            background: var(--bg-container);
+            font-weight: 600;
+            color: var(--text-primary);
+            border-right: 1px solid var(--table-border);
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            transition: background 0.2s;
+        }
+        .person-col.highlight {
+            background: var(--highlight-bg);
+            color: #1e2f3e;
+        }
+
+        .day-cell {
+            min-width: 230px;
+        }
+
+        .task-block {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid var(--input-border);
+            font-size: 0.7rem;
+            font-family: 'Courier New', monospace;
+            background: var(--input-bg);
+            border-radius: 14px;
+            color: var(--text-primary);
+            transition: all 0.15s;
+        }
+
+        .task-input:focus {
+            border-color: var(--btn-primary-bg);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44,122,110,0.15);
+        }
+
+        .status-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .status-btn.completed {
+            background: var(--status-completed-bg);
+            color: var(--status-completed-text);
+            border: 1px solid var(--status-completed-border);
+        }
+        .status-btn.incomplete {
+            background: var(--status-incomplete-bg);
+            color: var(--status-incomplete-text);
+            border: 1px solid var(--status-incomplete-border);
+        }
+        .status-btn:hover {
+            transform: scale(1.03);
+            filter: brightness(1.02);
+            box-shadow: var(--shadow-md);
+        }
+
+        .field-label-sm {
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+
+        .extra-save-container {
+            margin: 0.5rem 2rem 1rem 2rem;
+            display: flex;
+            gap: 12px;
+        }
+        .extra-save-container button {
+            background: var(--btn-primary-bg);
+            border: none;
+            color: white;
+            padding: 0.55rem 1.6rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .extra-save-container button.danger {
+            background: var(--btn-danger-bg);
+            color: var(--btn-danger-text);
+            border: 1px solid var(--btn-danger-border);
+        }
+
+        .names-panel {
+            margin: 0.5rem 2rem 1.8rem 2rem;
+            background: var(--stat-card-bg);
+            border: 1px solid var(--stat-card-border);
+            border-radius: 32px;
+            padding: 1rem 1.6rem;
+        }
+
+        .names-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 0.6rem;
+            margin-top: 0.8rem;
+        }
+
+        .fixed-name {
+            background: var(--bg-container);
+            padding: 0.35rem 1rem;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            border: 1px solid var(--table-border);
+            border-radius: 60px;
+            text-align: right;
+            transition: all 0.1s;
+        }
+
+        footer {
+            padding: 0.8rem 2rem;
+            font-size: 0.6rem;
+            text-align: center;
+            border-top: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            background: var(--bg-container);
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* Modal Styles refined */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: var(--modal-bg);
+            border-radius: 32px;
+            padding: 1.8rem;
+            max-width: 650px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            animation: modalFadeIn 0.2s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+        .modal-close {
+            cursor: pointer;
+            font-size: 1.4rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50%;
+            transition: background 0.1s;
+        }
+        .modal-close:hover {
+            background: var(--border-light);
+        }
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .summary-table th, .summary-table td {
+            border: 1px solid var(--border-light);
+            padding: 0.6rem;
+            text-align: center;
+        }
+        .summary-table th {
+            background: var(--table-header-bg);
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 1rem; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .stats-panel { flex-wrap: wrap; gap: 1rem; justify-content: center; }
+            .extra-save-container { flex-wrap: wrap; }
+        }
+
+        @media print {
+            body { background: white; padding: 0; margin: 0; }
+            .toolbar, .extra-save-container, .names-panel, footer, .status-msg, .stats-panel, .modal {
+                display: none !important;
+            }
+            .header { background: #2c5a7a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .week-table th, .week-table td { border: 1px solid #ccc !important; }
+            .status-btn { border: none !important; box-shadow: none !important; background: transparent !important; }
+            .task-input { border: none !important; background: transparent !important; padding: 0 !important; }
+            .elegant-system { box-shadow: none !important; border-radius: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="elegant-system">
+    <div class="header">
+        <h1>
+            نظام الحفظ والمراجعة الأسبوعي
+            <span class="badge">حفظ · مراجعة · تسميع | ٩ طلاب</span>
+        </h1>
+        <div class="sub">
+            ✓ أنجز  ✗ لم ينجز · التاريخ الهجري والميلادي · حفظ تلقائي كل ٣٠ ثانية
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+            <div class="nav-group">
+                <button id="prevWeekBtn" data-tooltip="الانتقال إلى الأسبوع السابق">◀ الأسبوع الماضي</button>
+                <button id="currentWeekBtn" data-tooltip="العودة إلى الأسبوع الحالي">هذا الأسبوع</button>
+                <button id="nextWeekBtn" data-tooltip="الانتقال إلى الأسبوع القادم">الأسبوع القادم ▶</button>
+            </div>
+            <div class="week-range" id="weekRangeDisplay">–</div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div class="search-group">
+                <input type="text" id="searchInput" placeholder="🔍 ابحث عن طالب...">
+                <button id="clearSearchBtn" data-tooltip="مسح البحث">✖</button>
+            </div>
+            <button id="darkModeToggle" data-tooltip="تبديل الوضع المظلم / الفاتح">🌓</button>
+            <button id="summaryBtn" class="summary-btn" data-tooltip="عرض تقرير ملخص الأسبوع">📊 ملخص</button>
+            <button id="copyToWeekBtn" class="warning" data-tooltip="نسخ الجدول الحالي إلى أسبوع آخر">📋 نسخ إلى أسبوع</button>
+            <button id="saveWeekBtn" class="primary" data-tooltip="حفظ جميع التغييرات للأسبوع الحالي">حفظ الأسبوع</button>
+            <button id="printBtn" class="print-btn" data-tooltip="طباعة الجدول مباشرة">🖨️ طباعة</button>
+            <button id="exportDataBtn" class="export-btn" data-tooltip="تصدير جميع البيانات إلى ملف JSON">📁 تصدير</button>
+            <button id="importDataBtn" class="export-btn" data-tooltip="استيراد بيانات من ملف JSON">📂 استيراد</button>
+            <button id="copyPrevBtn" class="warning" data-tooltip="نسخ بيانات الأسبوع الماضي إلى الأسبوع الحالي">نسخ سابق</button>
+            <button id="clearWeekBtn" class="danger" data-tooltip="تفريغ جميع بيانات الأسبوع الحالي">تفريغ</button>
+            <button id="pdfReportBtn" class="pdf-btn" data-tooltip="تصدير الجدول إلى ملف PDF">PDF</button>
+        </div>
+        <div class="status-msg" id="statusMsg">جاهز</div>
+    </div>
+
+    <div class="stats-panel" id="statsPanel">
+        <div class="stat-card"><span class="stat-label">✅ حفظ مكتمل:</span> <span class="stat-value" id="statHifz">0</span></div>
+        <div class="stat-card"><span class="stat-label">🔄 مراجعة مكتملة:</span> <span class="stat-value" id="statMura">0</span></div>
+        <div class="stat-card"><span class="stat-label">📊 الإجمالي:</span> <span class="stat-value" id="statTotal">0</span></div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="week-table" id="weekTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="extra-save-container">
+        <button id="extraSaveBtn" class="primary" data-tooltip="حفظ جميع التغييرات الحالية">حفظ جميع التغييرات</button>
+        <button id="resetAllBtn" class="danger" data-tooltip="حذف جميع البيانات بالكامل وإعادة التعيين">🗑️ إعادة تعيين الكل</button>
+    </div>
+
+    <div class="names-panel">
+        <div style="font-weight: 500; margin-bottom: 8px; font-size:0.75rem;">قائمة الطلاب التسعة</div>
+        <div class="names-grid" id="fixedNamesGrid"></div>
+        <div style="font-size:0.6rem; margin-top:8px;">يتم حفظ البيانات محلياً. تصدير/استيراد للنسخ الاحتياطي.</div>
+    </div>
+    <footer>
+        يتم تخزين البيانات في المتصفح. كل أسبوع يبدأ يوم الاثنين. التاريخ الهجري دقيق.
+    </footer>
+</div>
+
+<!-- Modal for Summary -->
+<div id="summaryModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📊 تقرير ملخص الأسبوع</h3>
+            <span class="modal-close" id="closeModalBtn">&times;</span>
+        </div>
+        <div id="summaryContent"></div>
+    </div>
+</div>
+
+<!-- Modal for Copy to Week -->
+<div id="copyWeekModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📋 نسخ الجدول إلى أسبوع آخر</h3>
+            <span class="modal-close" id="closeCopyModalBtn">&times;</span>
+        </div>
+        <div style="margin-bottom: 1rem;">
+            <label style="display:block; margin-bottom:0.5rem;">اختر تاريخ الاثنين للأسبوع الهدف:</label>
+            <input type="date" id="targetMondayInput" style="padding:0.6rem; border-radius:20px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-primary); width:100%;">
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button id="cancelCopyBtn" class="danger">إلغاء</button>
+            <button id="confirmCopyBtn" class="primary">نسخ الآن</button>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="fileInput" accept=".json" class="file-input-hidden">
+
+<script>
+    const FIXED_NAMES = [
+        "1. أبو آدم", "2. أبو عبد الله", "3. أبو عبد الرقيب", "4. أبو أحمد",
+        "5. أم آدم", "6. أم أحمد", "7. أم يوسف", "8. أم عثمان", "9. أم حمزة"
+    ];
+
+    const STORAGE_WEEK = "Tahfiz_Elegant_v21";
+    let weekDatabase = {};
+    let currentMonday = null;
+    let unsavedChanges = false;
+    let currentSearchTerm = "";
+    let autoSaveInterval = null;
+
+    const dayNames = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
+
+    // Helper functions
+    function getMonday(date) {
+        const d = new Date(date);
+        const day = d.getDay();
+        const diff = (day === 0 ? -6 : 1) - day;
+        d.setDate(d.getDate() + diff);
+        d.setHours(0,0,0,0);
+        return d;
+    }
+
+    function formatYMD(date) {
+        return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    }
+
+    function formatDateReadable(date) {
+        return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function getHijriDate(date) {
+        return moment(date).locale('ar').format('iD iMMMM iYYYY');
+    }
+
+    function getTodayMonday() {
+        return getMonday(new Date());
+    }
+
+    function getEmptyWeek() {
+        const week = [];
+        for (let p = 0; p < 9; p++) {
+            const days = [];
+            for (let d = 0; d < 7; d++) {
+                days.push({ hifz: { text: "", status: "✗" }, murajaah: { text: "", status: "✗" }, sebutan: "" });
+            }
+            week.push(days);
+        }
+        return week;
+    }
+
+    function loadStorage() {
+        const stored = localStorage.getItem(STORAGE_WEEK);
+        if (stored) {
+            weekDatabase = JSON.parse(stored);
+            for (let key in weekDatabase) {
+                const wk = weekDatabase[key];
+                if (Array.isArray(wk)) {
+                    for (let p = 0; p < 9; p++) {
+                        for (let d = 0; d < 7; d++) {
+                            if (wk[p]?.[d]) {
+                                if (!wk[p][d].hifz || typeof wk[p][d].hifz === 'string') {
+                                    const oldH = wk[p][d].hifz || "";
+                                    const oldM = wk[p][d].murajaah || "";
+                                    const oldS = wk[p][d].sebutan || "";
+                                    wk[p][d] = { hifz: { text: oldH, status: "✗" }, murajaah: { text: oldM, status: "✗" }, sebutan: oldS };
+                                } else {
+                                    if (!wk[p][d].hifz.status) wk[p][d].hifz.status = "✗";
+                                    if (!wk[p][d].murajaah.status) wk[p][d].murajaah.status = "✗";
+                                }
+                            } else if (wk[p]) {
+                                wk[p][d] = { hifz: { text: "", status: "✗" }, murajaah: { text: "", status: "✗" }, sebutan: "" };
+                            }
+                        }
+                    }
+                }
+            }
+            persistWeekData();
+        } else {
+            weekDatabase = {};
+        }
+    }
+
+    function persistWeekData() {
+        localStorage.setItem(STORAGE_WEEK, JSON.stringify(weekDatabase));
+    }
+
+    function initWeekIfNeeded(mondayDate) {
+        const key = formatYMD(mondayDate);
+        if (!weekDatabase[key]) {
+            weekDatabase[key] = getEmptyWeek();
+            persistWeekData();
+        }
+        return weekDatabase[key];
+    }
+
+    function getCurrentWeekData() {
+        if (!currentMonday) return null;
+        return initWeekIfNeeded(currentMonday);
+    }
+
+    function collectAndUpdate() {
+        if (!currentMonday) return false;
+        const key = formatYMD(currentMonday);
+        const weekData = getCurrentWeekData();
+        for (let p = 0; p < 9; p++) {
+            for (let d = 0; d < 7; d++) {
+                const hifzText = document.getElementById(`hifz_txt_${p}_${d}`)?.value || "";
+                const hifzStatus = document.getElementById(`hifz_status_${p}_${d}`)?.getAttribute("data-status") || "✗";
+                const muraText = document.getElementById(`mura_txt_${p}_${d}`)?.value || "";
+                const muraStatus = document.getElementById(`mura_status_${p}_${d}`)?.getAttribute("data-status") || "✗";
+                const sebutanText = document.getElementById(`sebutan_txt_${p}_${d}`)?.value || "";
+                weekData[p][d] = { hifz: { text: hifzText, status: hifzStatus }, murajaah: { text: muraText, status: muraStatus }, sebutan: sebutanText };
+            }
+        }
+        weekDatabase[key] = weekData;
+        persistWeekData();
+        updateStatistics();
+        return true;
+    }
+
+    function updateStatistics() {
+        const weekData = getCurrentWeekData();
+        if (!weekData) return;
+        let hifzCompleted = 0, muraCompleted = 0;
+        for (let p = 0; p < 9; p++) {
+            for (let d = 0; d < 7; d++) {
+                const cell = weekData[p][d];
+                if (cell?.hifz?.status === '✓') hifzCompleted++;
+                if (cell?.murajaah?.status === '✓') muraCompleted++;
+            }
+        }
+        document.getElementById('statHifz').innerText = hifzCompleted;
+        document.getElementById('statMura').innerText = muraCompleted;
+        document.getElementById('statTotal').innerText = hifzCompleted + muraCompleted;
+    }
+
+    function toggleStatus(btn) {
+        let curr = btn.getAttribute("data-status");
+        let newStat = curr === "✗" ? "✓" : "✗";
+        btn.innerHTML = newStat;
+        btn.setAttribute("data-status", newStat);
+        if (newStat === "✓") {
+            btn.classList.remove("incomplete");
+            btn.classList.add("completed");
+        } else {
+            btn.classList.remove("completed");
+            btn.classList.add("incomplete");
+        }
+        setUnsaved(true);
+        updateStatistics();
+    }
+
+    function setUnsaved(status) {
+        unsavedChanges = status;
+        const stDiv = document.getElementById('statusMsg');
+        if (status) {
+            stDiv.innerHTML = "⚠️ توجد تغييرات غير محفوظة";
+            stDiv.style.background = "#fef3c7";
+            stDiv.style.color = "#92400e";
+        } else {
+            stDiv.innerHTML = "✓ جميع التغييرات محفوظة";
+            stDiv.style.background = "#e8f5ed";
+            stDiv.style.color = "#2c7a6e";
+        }
+    }
+
+    function updateStatus(msg, isError = false) {
+        const el = document.getElementById('statusMsg');
+        el.innerHTML = msg;
+        if (isError) {
+            el.style.background = "#fee9e9";
+            el.style.color = "#b64545";
+        } else {
+            el.style.background = "#e8f0fe";
+            el.style.color = "#2c5a7a";
+        }
+        setTimeout(() => {
+            if (!unsavedChanges) {
+                el.innerHTML = "✓ جميع التغييرات محفوظة";
+                el.style.background = "#e8f5ed";
+                el.style.color = "#2c7a6e";
+            } else {
+                el.innerHTML = "⚠️ توجد تغييرات غير محفوظة";
+                el.style.background = "#fef3c7";
+                el.style.color = "#92400e";
+            }
+        }, 3000);
+    }
+
+    function saveCurrentWeek(showMessage = true) {
+        if (!currentMonday) return;
+        collectAndUpdate();
+        setUnsaved(false);
+        if (showMessage) updateStatus(`✅ تم حفظ أسبوع ${formatYMD(currentMonday)}`);
+    }
+
+    function startAutoSave() {
+        if (autoSaveInterval) clearInterval(autoSaveInterval);
+        autoSaveInterval = setInterval(() => {
+            if (unsavedChanges && currentMonday) {
+                collectAndUpdate();
+                setUnsaved(false);
+                const stDiv = document.getElementById('statusMsg');
+                const originalMsg = stDiv.innerHTML;
+                stDiv.innerHTML = "💾 تم الحفظ تلقائياً";
+                stDiv.style.background = "#d1fae5";
+                stDiv.style.color = "#065f46";
+                setTimeout(() => {
+                    if (!unsavedChanges) {
+                        stDiv.innerHTML = "✓ جميع التغييرات محفوظة";
+                        stDiv.style.background = "#e8f5ed";
+                        stDiv.style.color = "#2c7a6e";
+                    } else {
+                        stDiv.innerHTML = originalMsg;
+                    }
+                }, 2000);
+            }
+        }, 30000);
+    }
+
+    function applySearchHighlight() {
+        const searchTerm = currentSearchTerm.trim().toLowerCase();
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach((row) => {
+            const nameCell = row.querySelector('.person-col');
+            if (nameCell) {
+                const name = nameCell.innerText.toLowerCase();
+                if (searchTerm !== "" && name.includes(searchTerm)) {
+                    nameCell.classList.add('highlight');
+                } else {
+                    nameCell.classList.remove('highlight');
+                }
+            }
+        });
+    }
+
+    function exportAllData() {
+        saveCurrentWeek(false);
+        const dataStr = JSON.stringify(weekDatabase, null, 2);
+        const blob = new Blob([dataStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jadual_tahfiz_backup_${formatYMD(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        updateStatus("📁 تم تصدير جميع البيانات بنجاح");
+    }
+
+    function importDataFromFile(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (typeof imported === 'object' && imported !== null) {
+                    weekDatabase = imported;
+                    persistWeekData();
+                    if (currentMonday) {
+                        const key = formatYMD(currentMonday);
+                        if (!weekDatabase[key]) initWeekIfNeeded(currentMonday);
+                        renderWeek();
+                        updateStatistics();
+                    }
+                    updateStatus("📂 تم استيراد البيانات بنجاح");
+                } else {
+                    throw new Error("Invalid format");
+                }
+            } catch(err) {
+                updateStatus("❌ خطأ: الملف غير صالح", true);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function resetAllData() {
+        if (confirm("⚠️ تحذير: هذا الإجراء سيمحو جميع البيانات المخزنة نهائياً. لا يمكن التراجع. هل أنت متأكد؟")) {
+            if (confirm("تأكيد نهائي: هل تريد حذف كل جداول الحفظ والمراجعة؟")) {
+                weekDatabase = {};
+                persistWeekData();
+                currentMonday = getTodayMonday();
+                initWeekIfNeeded(currentMonday);
+                renderWeek();
+                updateStatistics();
+                setUnsaved(false);
+                updateStatus("🗑️ تم حذف جميع البيانات وإعادة التعيين");
+            }
+        }
+    }
+
+    function copyCurrentWeekTo(targetMondayDate) {
+        if (!currentMonday) return;
+        const sourceKey = formatYMD(currentMonday);
+        const sourceData = weekDatabase[sourceKey];
+        if (!sourceData) {
+            updateStatus("لا توجد بيانات في الأسبوع الحالي للنسخ", true);
+            return false;
+        }
+        const targetKey = formatYMD(targetMondayDate);
+        weekDatabase[targetKey] = JSON.parse(JSON.stringify(sourceData));
+        persistWeekData();
+        updateStatus(`✅ تم نسخ الأسبوع ${sourceKey} إلى الأسبوع ${targetKey}`);
+        return true;
+    }
+
+    function printWeek() {
+        saveCurrentWeek(false);
+        window.print();
+    }
+
+    function showSummary() {
+        const weekData = getCurrentWeekData();
+        if (!weekData) return;
+        let html = `<table class="summary-table">
+            <thead><tr><th>الطالب</th><th>حفظ (✓)</th><th>مراجعة (✓)</th><th>الإجمالي</th></tr></thead>
+            <tbody>`;
+        let totalHifz = 0, totalMura = 0;
+        for (let p = 0; p < 9; p++) {
+            let hifzCount = 0, muraCount = 0;
+            for (let d = 0; d < 7; d++) {
+                const cell = weekData[p][d];
+                if (cell?.hifz?.status === '✓') hifzCount++;
+                if (cell?.murajaah?.status === '✓') muraCount++;
+            }
+            totalHifz += hifzCount;
+            totalMura += muraCount;
+            html += `<tr><td>${FIXED_NAMES[p]}</td><td>${hifzCount}</td><td>${muraCount}</td><td>${hifzCount + muraCount}</td></tr>`;
+        }
+        html += `<tr style="background:var(--stat-card-bg); font-weight:bold;"><td>المجموع</td><td>${totalHifz}</td><td>${totalMura}</td><td>${totalHifz + totalMura}</td></tr>`;
+        html += `</tbody></table>`;
+        document.getElementById('summaryContent').innerHTML = html;
+        document.getElementById('summaryModal').style.display = 'flex';
+    }
+
+    function showCopyModal() {
+        document.getElementById('targetMondayInput').value = formatYMD(new Date());
+        document.getElementById('copyWeekModal').style.display = 'flex';
+    }
+
+    function loadWeek(mondayDate) {
+        if (unsavedChanges && confirm("هناك تغييرات غير محفوظة. هل تريد حفظها قبل التبديل؟")) saveCurrentWeek(false);
+        else if (unsavedChanges) setUnsaved(false);
+        currentMonday = new Date(mondayDate);
+        currentMonday.setHours(0,0,0,0);
+        initWeekIfNeeded(currentMonday);
+        renderWeek();
+        updateStatistics();
+        applySearchHighlight();
+    }
+
+    function prevWeek() { if(currentMonday) { let d = new Date(currentMonday); d.setDate(d.getDate()-7); loadWeek(d); } }
+    function nextWeek() { if(currentMonday) { let d = new Date(currentMonday); d.setDate(d.getDate()+7); loadWeek(d); } }
+    function goCurrentWeek() { loadWeek(getTodayMonday()); }
+
+    function copyFromPrevious() {
+        if (!currentMonday) return;
+        if (unsavedChanges && confirm("توجد تغييرات غير محفوظة. هل تريد حفظها قبل النسخ؟")) saveCurrentWeek(false);
+        const prevMon = new Date(currentMonday); prevMon.setDate(prevMon.getDate()-7);
+        const prevKey = formatYMD(prevMon), currKey = formatYMD(currentMonday);
+        if (!weekDatabase[prevKey]) initWeekIfNeeded(prevMon);
+        const prevData = weekDatabase[prevKey];
+        if (!prevData) { updateStatus("لا توجد بيانات للأسبوع الماضي", true); return; }
+        weekDatabase[currKey] = JSON.parse(JSON.stringify(prevData));
+        persistWeekData();
+        renderWeek();
+        setUnsaved(false);
+        updateStatus(`تم نسخ بيانات الأسبوع الماضي (${formatYMD(prevMon)})`);
+        updateStatistics();
+    }
+
+    function clearCurrentWeek() {
+        if (!currentMonday) return;
+        if (confirm(`هل تريد تفريغ جميع بيانات أسبوع ${formatYMD(currentMonday)}؟`)) {
+            weekDatabase[formatYMD(currentMonday)] = getEmptyWeek();
+            persistWeekData();
+            renderWeek();
+            setUnsaved(false);
+            updateStatus(`تم تفريغ الأسبوع ${formatYMD(currentMonday)}`);
+            updateStatistics();
+        }
+    }
+
+    async function generatePDF() {
+        if (unsavedChanges && confirm("توجد تغييرات غير محفوظة. احفظها قبل إنشاء التقرير؟")) saveCurrentWeek(false);
+        const elementToPrint = document.createElement('div');
+        elementToPrint.style.backgroundColor = "white";
+        elementToPrint.style.padding = "25px";
+        elementToPrint.style.fontFamily = "'Segoe UI', 'Roboto', sans-serif";
+        elementToPrint.style.direction = "rtl";
+
+        const headerClone = document.querySelector('.header').cloneNode(true);
+        headerClone.style.background = "#2c5a7a";
+        headerClone.style.marginBottom = "20px";
+        headerClone.style.borderRadius = "16px";
+        const weekRangeClone = document.getElementById('weekRangeDisplay').cloneNode(true);
+        weekRangeClone.style.fontSize = "12px";
+        weekRangeClone.style.margin = "10px 0";
+        const tableClone = document.querySelector('.week-table').cloneNode(true);
+        tableClone.style.width = "100%";
+        tableClone.style.fontSize = "9px";
+
+        tableClone.querySelectorAll('.status-btn').forEach(btn => {
+            const span = document.createElement('span');
+            span.textContent = btn.textContent;
+            span.style.display = "inline-block";
+            span.style.minWidth = "28px";
+            span.style.textAlign = "center";
+            span.style.fontWeight = "bold";
+            span.style.backgroundColor = btn.classList.contains('completed') ? "#2e9c7a" : "#e06868";
+            span.style.color = "white";
+            span.style.padding = "4px 8px";
+            span.style.borderRadius = "12px";
+            btn.parentNode.replaceChild(span, btn);
+        });
+        tableClone.querySelectorAll('.task-input').forEach(inp => {
+            const txt = document.createElement('span');
+            txt.textContent = inp.value || "—";
+            txt.style.display = "block";
+            txt.style.padding = "4px";
+            txt.style.border = "1px solid #ddd";
+            txt.style.borderRadius = "8px";
+            txt.style.backgroundColor = "#f9f9f9";
+            inp.parentNode.replaceChild(txt, inp);
+        });
+
+        const namesClone = document.querySelector('.names-panel').cloneNode(true);
+        namesClone.style.marginTop = "20px";
+        elementToPrint.appendChild(headerClone);
+        elementToPrint.appendChild(weekRangeClone);
+        elementToPrint.appendChild(tableClone);
+        elementToPrint.appendChild(namesClone);
+        const footerPdf = document.createElement('div');
+        footerPdf.style.textAlign = "center";
+        footerPdf.style.fontSize = "8px";
+        footerPdf.style.marginTop = "20px";
+        footerPdf.style.color = "#555";
+        footerPdf.innerHTML = `تم التصدير في ${new Date().toLocaleString('ar-EG')} · نظام الحفظ والمراجعة`;
+        elementToPrint.appendChild(footerPdf);
+
+        const opt = { margin: [0.5,0.5,0.5,0.5], filename: `تقرير_الأسبوع_${formatYMD(currentMonday)}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a3', orientation: 'landscape' } };
+        updateStatus("جاري إنشاء التقرير...");
+        try {
+            await html2pdf().set(opt).from(elementToPrint).save();
+            updateStatus("✅ تم إنشاء تقرير PDF بنجاح");
+        } catch(e) { updateStatus("❌ خطأ أثناء إنشاء PDF", true); }
+    }
+
+    function renderFixedNames() {
+        document.getElementById('fixedNamesGrid').innerHTML = FIXED_NAMES.map(n => `<div class="fixed-name">${escapeHtml(n)}</div>`).join('');
+    }
+
+    function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;')); }
+
+    function renderWeek() {
+        if (!currentMonday) return;
+        const weekData = getCurrentWeekData();
+        const startD = new Date(currentMonday);
+        const endD = new Date(currentMonday); endD.setDate(endD.getDate() + 6);
+        document.getElementById('weekRangeDisplay').innerHTML = `📅 ${formatYMD(startD)} – ${formatYMD(endD)}`;
+
+        let theadHtml = `<table><th style="min-width:140px;">اسم الطالب</th>`;
+        for (let i = 0; i < 7; i++) {
+            const dayDate = new Date(currentMonday);
+            dayDate.setDate(currentMonday.getDate() + i);
+            const greg = formatDateReadable(dayDate);
+            const hijri = getHijriDate(dayDate);
+            theadHtml += `<th>${dayNames[i]}<br><span style="font-size:0.6rem; font-weight:300;">${greg}</span><br><span style="font-size:0.6rem; color:#2c7a6e;">${hijri}</span></th>`;
+        }
+        theadHtml += `</tr>`;
+        document.getElementById('tableHead').innerHTML = theadHtml;
+
+        let tbody = '';
+        for (let p = 0; p < 9; p++) {
+            tbody += `<tr><td class="person-col"><strong>${escapeHtml(FIXED_NAMES[p])}</strong></td>`;
+            for (let d = 0; d < 7; d++) {
+                const cell = weekData[p][d] || { hifz: { text: "", status: "✗" }, murajaah: { text: "", status: "✗" }, sebutan: "" };
+                const h = cell.hifz || { text: "", status: "✗" };
+                const m = cell.murajaah || { text: "", status: "✗" };
+                const s = cell.sebutan || "";
+                const hifzClass = (h.status === '✓') ? 'completed' : 'incomplete';
+                const muraClass = (m.status === '✓') ? 'completed' : 'incomplete';
+                tbody += `<td class="day-cell">
+                    <div class="task-block">
+                        <div>
+                            <div class="field-label-sm">📖 حفظ</div>
+                            <div class="task-group">
+                                <input type="text" id="hifz_txt_${p}_${d}" class="task-input" value="${escapeHtml(h.text)}" placeholder="الجزء / السورة">
+                                <button class="status-btn ${hifzClass}" id="hifz_status_${p}_${d}" data-status="${h.status}">${h.status}</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="field-label-sm">🔄 مراجعة</div>
+                            <div class="task-group">
+                                <input type="text" id="mura_txt_${p}_${d}" class="task-input" value="${escapeHtml(m.text)}" placeholder="المراجعة / التسميع">
+                                <button class="status-btn ${muraClass}" id="mura_status_${p}_${d}" data-status="${m.status}">${m.status}</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="field-label-sm">🗣️ تسميع / تلاوة</div>
+                            <input type="text" id="sebutan_txt_${p}_${d}" class="task-input" value="${escapeHtml(s)}" placeholder="القراءة">
+                        </div>
+                    </div>
+                  </td>`;
+            }
+            tbody += `</tr>`;
+        }
+        document.getElementById('tableBody').innerHTML = tbody;
+
+        for (let p = 0; p < 9; p++) {
+            for (let d = 0; d < 7; d++) {
+                const hifzInp = document.getElementById(`hifz_txt_${p}_${d}`);
+                const muraInp = document.getElementById(`mura_txt_${p}_${d}`);
+                const sebInp = document.getElementById(`sebutan_txt_${p}_${d}`);
+                const hBtn = document.getElementById(`hifz_status_${p}_${d}`);
+                const mBtn = document.getElementById(`mura_status_${p}_${d}`);
+
+                const mark = () => setUnsaved(true);
+                if (hifzInp) hifzInp.addEventListener('input', mark);
+                if (muraInp) muraInp.addEventListener('input', mark);
+                if (sebInp) sebInp.addEventListener('input', mark);
+                if (hBtn) hBtn.addEventListener('click', () => toggleStatus(hBtn));
+                if (mBtn) mBtn.addEventListener('click', () => toggleStatus(mBtn));
+            }
+        }
+        setUnsaved(false);
+        updateStatus(`✅ تم تحميل أسبوع ${formatYMD(currentMonday)}`);
+    }
+
+    function initDarkMode() {
+        const darkMode = localStorage.getItem('darkMode') === 'enabled';
+        if (darkMode) document.body.classList.add('dark');
+        document.getElementById('darkModeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+            renderWeek();
+            applySearchHighlight();
+        });
+    }
+
+    function setupSearch() {
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value;
+            applySearchHighlight();
+        });
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            currentSearchTerm = '';
+            applySearchHighlight();
+        });
+    }
+
+    function initModals() {
+        const summaryModal = document.getElementById('summaryModal');
+        const copyModal = document.getElementById('copyWeekModal');
+        document.getElementById('summaryBtn').onclick = showSummary;
+        document.getElementById('copyToWeekBtn').onclick = showCopyModal;
+        document.getElementById('closeModalBtn').onclick = () => summaryModal.style.display = 'none';
+        document.getElementById('closeCopyModalBtn').onclick = () => copyModal.style.display = 'none';
+        window.onclick = (e) => {
+            if (e.target === summaryModal) summaryModal.style.display = 'none';
+            if (e.target === copyModal) copyModal.style.display = 'none';
+        };
+        document.getElementById('cancelCopyBtn').onclick = () => copyModal.style.display = 'none';
+        document.getElementById('confirmCopyBtn').onclick = () => {
+            const targetDate = new Date(document.getElementById('targetMondayInput').value);
+            if (isNaN(targetDate.getTime())) {
+                updateStatus("❌ تاريخ غير صالح", true);
+                return;
+            }
+            const targetMonday = getMonday(targetDate);
+            if (copyCurrentWeekTo(targetMonday)) copyModal.style.display = 'none';
+        };
+    }
+
+    function init() {
+        loadStorage();
+        currentMonday = getTodayMonday();
+        initWeekIfNeeded(currentMonday);
+        renderFixedNames();
+        renderWeek();
+        updateStatistics();
+        initDarkMode();
+        setupSearch();
+        startAutoSave();
+        initModals();
+
+        document.getElementById('prevWeekBtn').onclick = prevWeek;
+        document.getElementById('nextWeekBtn').onclick = nextWeek;
+        document.getElementById('currentWeekBtn').onclick = goCurrentWeek;
+        document.getElementById('saveWeekBtn').onclick = () => saveCurrentWeek(true);
+        document.getElementById('extraSaveBtn').onclick = () => saveCurrentWeek(true);
+        document.getElementById('copyPrevBtn').onclick = copyFromPrevious;
+        document.getElementById('clearWeekBtn').onclick = clearCurrentWeek;
+        document.getElementById('pdfReportBtn').onclick = generatePDF;
+        document.getElementById('exportDataBtn').onclick = exportAllData;
+        document.getElementById('printBtn').onclick = printWeek;
+        document.getElementById('resetAllBtn').onclick = resetAllData;
+        document.getElementById('importDataBtn').onclick = () => document.getElementById('fileInput').click();
+        document.getElementById('fileInput').onchange = (e) => {
+            if (e.target.files.length) importDataFromFile(e.target.files[0]);
+            e.target.value = '';
+        };
+
+        window.onbeforeunload = (e) => { if (unsavedChanges) { e.preventDefault(); e.returnValue = "لديك تغييرات غير محفوظة."; return e.returnValue; } };
+    }
+    init();
+</script>
+</body>
+</html>
