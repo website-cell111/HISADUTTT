@@ -3,1320 +3,1244 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>نظام الحفظ والمراجعة - الجدول الأسبوعي الفخم</title>
+    <title>نظام الحفظ والمراجعة</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-hijri/2.1.0/moment-hijri.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        /* ============================================================
+           RESET & BASE – MODERN MINIMALIST
+           ============================================================ */
+        * { margin:0; padding:0; box-sizing:border-box; }
 
         :root {
             --bg-body: #f4f7fc;
             --bg-container: #ffffff;
-            --border-light: #e2edf2;
-            --text-primary: #1e2f3e;
-            --text-secondary: #5e7f9e;
-            --header-bg: linear-gradient(135deg, #2c5a7a 0%, #1e3f5a 100%);
-            --header-text: #ffffff;
-            --badge-bg: rgba(255,255,255,0.15);
-            --badge-text: #e0f0ff;
-            --table-header-bg: #f9fcff;
-            --table-border: #e9eef3;
-            --input-border: #d0dee9;
-            --input-bg: #ffffff;
-            --stat-card-bg: #f8fafd;
-            --stat-card-border: #e2edf2;
-            --btn-primary-bg: #2c7a6e;
-            --btn-primary-hover: #1e5f55;
-            --btn-warning-bg: #fff3e0;
-            --btn-warning-border: #ffe0b5;
-            --btn-warning-text: #b86b2c;
-            --btn-danger-bg: #fee9e9;
-            --btn-danger-border: #fcd5d5;
-            --btn-danger-text: #b64545;
-            --btn-pdf-bg: #e8f0fe;
-            --btn-pdf-border: #d0e0f5;
-            --btn-pdf-text: #2c5a7a;
-            --btn-export-bg: #f0ebff;
-            --btn-export-border: #e2d5ff;
-            --btn-export-text: #5e4b8c;
-            --btn-print-bg: #e0f5ee;
-            --btn-print-border: #c5e8df;
-            --btn-print-text: #1f6e5c;
-            --btn-summary-bg: #fef3d6;
-            --btn-summary-border: #fce5b8;
-            --btn-summary-text: #a6662c;
-            --status-msg-bg: #e8f5ed;
-            --status-msg-text: #2c7a6e;
-            --status-completed-bg: #2e9c7a;
-            --status-completed-border: #248068;
-            --status-completed-text: #ffffff;
-            --status-incomplete-bg: #e06868;
-            --status-incomplete-border: #c55555;
-            --status-incomplete-text: #ffffff;
-            --highlight-bg: #fff3cf;
-            --modal-bg: #ffffff;
-            --modal-overlay: rgba(0,0,0,0.4);
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
-            --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
-            --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+            --bg-card: #fafcff;
+            --bg-day: #f8fafd;
+            --bg-header: #ffffff;
+
+            --text-primary: #1a2a3e;
+            --text-secondary: #5e7e9e;
+            --text-muted: #90acc8;
+
+            --border-light: #e6ecf5;
+            --border-medium: #d5dee8;
+
+            --accent-blue: #4a8bb7;
+            --accent-blue-hover: #367aa3;
+            --accent-teal: #2d7d6e;
+            --accent-gold: #c9a84c;
+
+            --shadow-sm: 0 1px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.04);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.06);
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --radius-full: 9999px;
+
+            --font-family: -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans Arabic', system-ui, sans-serif;
+
+            --status-completed: #2d7d6e;
+            --status-incomplete: #d47a7a;
+            --status-completed-bg: #e6f5ed;
+            --status-incomplete-bg: #fde8e8;
+
+            --progress-bg: #e8edf4;
+            --progress-fill: #2d7d6e;
         }
 
         body.dark {
-            --bg-body: #121826;
-            --bg-container: #1e2636;
-            --border-light: #2d3548;
-            --text-primary: #e8ecf2;
-            --text-secondary: #9aaccc;
-            --header-bg: linear-gradient(135deg, #1e3f5a 0%, #152d42 100%);
-            --header-text: #e8ecf2;
-            --badge-bg: rgba(255,255,255,0.1);
-            --badge-text: #cce4f0;
-            --table-header-bg: #262f42;
-            --table-border: #313c52;
-            --input-border: #3a4560;
-            --input-bg: #262f42;
-            --stat-card-bg: #1e2636;
-            --stat-card-border: #2d3548;
-            --btn-primary-bg: #2c7a6e;
-            --btn-primary-hover: #1e5f55;
-            --btn-warning-bg: #3e2a1a;
-            --btn-warning-border: #5a3e24;
-            --btn-warning-text: #f5cb9c;
-            --btn-danger-bg: #3e2222;
-            --btn-danger-border: #5a3030;
-            --btn-danger-text: #f5a0a0;
-            --btn-pdf-bg: #1e2a3e;
-            --btn-pdf-border: #2a3a55;
-            --btn-pdf-text: #aac8e8;
-            --btn-export-bg: #2a2355;
-            --btn-export-border: #3a2e70;
-            --btn-export-text: #c5b5f5;
-            --btn-print-bg: #1a2e28;
-            --btn-print-border: #284238;
-            --btn-print-text: #b5e0d0;
-            --btn-summary-bg: #3e2a15;
-            --btn-summary-border: #5a3e1f;
-            --btn-summary-text: #f5d5a5;
-            --status-msg-bg: #1e2e28;
-            --status-msg-text: #a5cfc0;
-            --status-completed-bg: #2e9c7a;
-            --status-completed-border: #248068;
-            --status-completed-text: #ffffff;
-            --status-incomplete-bg: #b55555;
-            --status-incomplete-border: #9e4444;
-            --status-incomplete-text: #ffffff;
-            --highlight-bg: #4a3a15;
-            --modal-bg: #1e2636;
-            --modal-overlay: rgba(0,0,0,0.6);
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
-            --shadow-md: 0 4px 16px rgba(0,0,0,0.25);
-            --shadow-lg: 0 8px 24px rgba(0,0,0,0.3);
+            --bg-body: #111a26;
+            --bg-container: #192232;
+            --bg-card: #1f2a3e;
+            --bg-day: #1a2336;
+            --bg-header: #1a2232;
+
+            --text-primary: #e4e8f0;
+            --text-secondary: #9aafca;
+            --text-muted: #6a84a4;
+
+            --border-light: #2a344a;
+            --border-medium: #38445e;
+
+            --accent-blue: #5a9bc7;
+            --accent-blue-hover: #4a8bb7;
+
+            --shadow-sm: 0 1px 4px rgba(0,0,0,0.2);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.25);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.3);
+
+            --status-completed-bg: #1a3a2e;
+            --status-incomplete-bg: #3a2222;
+
+            --progress-bg: #2a344a;
+            --progress-fill: #3a9a88;
         }
 
         body {
             background: var(--bg-body);
-            font-family: 'Segoe UI', 'Roboto', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
-            padding: 2rem;
+            font-family: var(--font-family);
+            padding: 1.5rem;
             color: var(--text-primary);
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .elegant-system {
-            max-width: 1450px;
+        .app-container {
+            max-width: 1000px;
             margin: 0 auto;
             background: var(--bg-container);
-            border-radius: 28px;
+            border-radius: var(--radius-xl);
             box-shadow: var(--shadow-lg);
             overflow: hidden;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
         }
 
+        /* ============================================================
+           HEADER – clean & premium
+           ============================================================ */
         .header {
-            background: var(--header-bg);
-            padding: 1.6rem 2rem;
-            backdrop-filter: blur(2px);
-        }
-
-        .header h1 {
-            font-size: 1.6rem;
-            font-weight: 500;
-            color: var(--header-text);
+            padding: 1.4rem 2rem;
+            background: var(--bg-header);
+            border-bottom: 2px solid var(--accent-gold);
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
-            align-items: baseline;
+            align-items: center;
             gap: 12px;
+        }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .brand-icon { font-size: 1.8rem; opacity: 0.8; }
+        .brand-text h1 {
+            font-size: 1.25rem; font-weight: 600; color: var(--text-primary);
             letter-spacing: -0.3px;
         }
-
-        .badge {
-            background: var(--badge-bg);
-            padding: 0.3rem 1.2rem;
-            font-size: 0.7rem;
-            font-weight: 400;
-            border-radius: 60px;
-            color: var(--badge-text);
-            backdrop-filter: blur(4px);
+        .brand-text .sub {
+            font-size: 0.7rem; color: var(--text-secondary);
+        }
+        .brand-text .sub span { color: var(--accent-gold); font-weight: 500; }
+        .institution-name {
+            font-size: 0.8rem; color: var(--accent-blue); font-weight: 500;
+            display: block; margin-top: 1px;
+        }
+        .header-badges {
+            display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        .header-badges .badge {
+            padding: 0.2rem 0.9rem; font-size: 0.6rem;
+            border-radius: var(--radius-full);
+            background: var(--bg-card); border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            display: inline-flex; align-items: center; gap: 4px;
         }
 
-        .sub {
-            margin-top: 0.6rem;
-            color: var(--badge-text);
-            font-size: 0.75rem;
-            opacity: 0.85;
-        }
-
+        /* ============================================================
+           TOOLBAR – compact & functional
+           ============================================================ */
         .toolbar {
-            padding: 1rem 2rem;
+            padding: 0.6rem 1.5rem;
+            background: var(--bg-container);
+            border-bottom: 1px solid var(--border-light);
+            display: flex; flex-wrap: wrap; gap: 10px;
+            align-items: center; justify-content: space-between;
+            transition: background 0.3s ease;
+        }
+        .toolbar-left, .toolbar-right {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        }
+        .nav-group { display: flex; gap: 4px; }
+        .nav-group .btn { padding: 0.3rem 0.9rem; font-size: 0.65rem; }
+        .week-range {
+            font-size: 0.7rem; color: var(--text-secondary);
+            padding: 0.2rem 0.9rem; background: var(--bg-card);
+            border-radius: var(--radius-full); border: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+        .search-group {
+            display: flex; align-items: center;
+            background: var(--bg-card); border: 1px solid var(--border-light);
+            border-radius: var(--radius-full);
+            padding: 0.1rem 0.3rem 0.1rem 0.8rem;
+            transition: border-color 0.2s;
+        }
+        .search-group:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(74,139,183,0.08);
+        }
+        .search-group input {
+            background: transparent; border: none;
+            padding: 0.3rem 0.2rem; font-size: 0.65rem;
+            color: var(--text-primary); outline: none; width: 120px;
+        }
+        .search-group input::placeholder { color: var(--text-muted); }
+        .search-group button {
+            background: transparent; border: none;
+            padding: 0.1rem 0.3rem; font-size: 0.7rem;
+            cursor: pointer; color: var(--text-muted);
+        }
+
+        .btn {
+            padding: 0.3rem 1rem; font-size: 0.65rem; font-weight: 500;
+            font-family: inherit; cursor: pointer;
+            border: 1px solid var(--border-light); border-radius: var(--radius-full);
+            background: transparent; color: var(--text-primary);
+            display: inline-flex; align-items: center; gap: 4px;
+            transition: all 0.15s ease; position: relative;
+        }
+        .btn:hover { background: var(--bg-card); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+        .btn-primary { background: var(--accent-blue); border-color: var(--accent-blue); color: white; }
+        .btn-primary:hover { background: var(--accent-blue-hover); border-color: var(--accent-blue-hover); }
+        .btn-warning { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+        .btn-warning:hover { background: #fde68a; }
+        .btn-danger { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-pdf { background: #e8f0fe; border-color: #d0e0f5; color: #2c5a7a; }
+        .btn-pdf:hover { background: #d0e0f5; }
+        .btn-export { background: #f0ebff; border-color: #e2d5ff; color: #5e4b8c; }
+        .btn-export:hover { background: #e2d5ff; }
+        .btn-print { background: #e0f5ee; border-color: #c5e8df; color: #1f6e5c; }
+        .btn-print:hover { background: #c5e8df; }
+        .btn-summary { background: #fef3d6; border-color: #fce5b8; color: #a6662c; }
+        .btn-summary:hover { background: #fce5b8; }
+        .btn-csv { background: #e6f7ec; border-color: #b8e0c8; color: #1a6e4a; }
+        .btn-csv:hover { background: #b8e0c8; }
+        .btn-dark { background: #e8ecf0; border-color: #d0d8e0; color: #2a3a4a; }
+        .btn-dark:hover { background: #d0d8e0; }
+        .btn-settings { background: var(--bg-card); border-color: var(--border-light); color: var(--text-secondary); }
+        .btn-settings:hover { background: var(--border-light); }
+
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
+            background: var(--text-primary); color: var(--bg-container);
+            font-size: 0.5rem; padding: 0.15rem 0.6rem;
+            border-radius: var(--radius-full); white-space: nowrap;
+            z-index: 1000; pointer-events: none; font-weight: normal;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .auth-input {
+            padding: 0.25rem 0.7rem; border: 1px solid var(--border-light);
+            border-radius: var(--radius-full); background: var(--bg-card);
+            color: var(--text-primary); font-size: 0.6rem; width: 120px;
+            transition: border-color 0.2s;
+        }
+        .auth-input:focus {
+            outline: none; border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(74,139,183,0.08);
+        }
+        .auth-input.small { width: 100px; }
+
+        .status-msg {
+            font-size: 0.6rem; padding: 0.2rem 1rem;
+            border-radius: var(--radius-full);
+            background: var(--status-completed-bg);
+            color: var(--accent-teal);
+            border: 1px solid var(--border-light);
+            display: flex; align-items: center; gap: 8px;
+            white-space: nowrap;
+        }
+        .status-msg .last-saved {
+            font-weight: 300; color: var(--text-muted); font-size: 0.5rem;
+        }
+
+        /* ============================================================
+           STATS PANEL – clean mini cards
+           ============================================================ */
+        .stats-panel {
+            display: flex; gap: 1.2rem; margin: 1rem 1.5rem;
+            padding: 0.6rem 1.2rem;
+            background: var(--bg-card); border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            flex-wrap: wrap; align-items: center;
+            transition: background 0.3s ease;
+        }
+        .stat-card {
+            display: flex; align-items: center; gap: 0.4rem;
+            font-size: 0.7rem;
+        }
+        .stat-card .stat-icon { font-size: 1rem; opacity: 0.6; }
+        .stat-card .stat-label { color: var(--text-secondary); }
+        .stat-card .stat-value {
+            font-weight: 600; font-size: 1rem; color: var(--text-primary);
+        }
+        .stat-card .stat-value.accent { color: var(--accent-blue); }
+        .stat-card .stat-value.gold { color: var(--accent-gold); }
+
+        .top-performers {
+            display: flex; align-items: center; gap: 4px; font-size: 0.65rem;
+        }
+        .top-performers .label { color: var(--text-secondary); }
+        .top-performers .rank-badge {
+            padding: 0.05rem 0.4rem; border-radius: var(--radius-full);
+            font-size: 0.55rem; font-weight: 600;
+        }
+        .rank-1 { background: #fef3c7; color: #92400e; }
+        .rank-2 { background: #e8edf2; color: #475569; }
+        .rank-3 { background: #fde68a; color: #78350f; }
+
+        /* ============================================================
+           DAY CARDS – clean vertical layout
+           ============================================================ */
+        .days-container {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .day-card {
+            background: var(--bg-day);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .day-card:hover {
+            box-shadow: var(--shadow-sm);
+        }
+
+        .day-card-header {
+            padding: 0.6rem 1.2rem;
             background: var(--bg-container);
             border-bottom: 1px solid var(--border-light);
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
-            align-items: center;
             justify-content: space-between;
-        }
-
-        .nav-group {
-            display: flex;
-            gap: 8px;
-        }
-
-        .search-group {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            background: var(--stat-card-bg);
-            padding: 0.2rem 1rem;
-            border-radius: 60px;
-            border: 1px solid var(--stat-card-border);
-            transition: all 0.2s;
-        }
-        .search-group input {
-            background: transparent;
-            border: none;
-            padding: 0.5rem 0;
-            font-size: 0.75rem;
-            color: var(--text-primary);
-            outline: none;
-            width: 150px;
-        }
-        .search-group input::placeholder {
-            color: var(--text-secondary);
-        }
-        .search-group button {
-            background: transparent;
-            border: none;
-            padding: 0.2rem 0.5rem;
-            font-size: 0.9rem;
-            cursor: pointer;
-            color: var(--text-secondary);
-        }
-
-        .week-range {
-            background: var(--stat-card-bg);
-            padding: 0.4rem 1.3rem;
-            font-size: 0.75rem;
-            border-radius: 60px;
-            border: 1px solid var(--stat-card-border);
-            color: var(--text-primary);
-            font-weight: 500;
-        }
-
-        button {
-            background: transparent;
-            border: 1px solid var(--input-border);
-            padding: 0.45rem 1.3rem;
-            font-size: 0.75rem;
-            font-weight: 500;
-            font-family: inherit;
-            cursor: pointer;
-            display: inline-flex;
             align-items: center;
             gap: 8px;
-            color: var(--text-primary);
-            border-radius: 40px;
-            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-            position: relative;
-            backdrop-filter: blur(2px);
         }
-
-        button[data-tooltip]:hover::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: 125%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--text-primary);
-            color: var(--bg-container);
+        .day-card-header .day-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .day-card-header .day-title .date {
+            font-weight: 400;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+        .day-card-header .day-title .hijri {
+            font-weight: 400;
             font-size: 0.6rem;
-            padding: 0.25rem 0.75rem;
-            border-radius: 30px;
-            white-space: nowrap;
-            z-index: 1000;
-            pointer-events: none;
-            font-weight: normal;
-            box-shadow: var(--shadow-sm);
+            color: var(--accent-gold);
         }
-
-        button.primary {
-            background: var(--btn-primary-bg);
-            border-color: var(--btn-primary-bg);
-            color: white;
-            box-shadow: var(--shadow-sm);
-        }
-        button.primary:hover { background: var(--btn-primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-
-        button.warning {
-            background: var(--btn-warning-bg);
-            border-color: var(--btn-warning-border);
-            color: var(--btn-warning-text);
-        }
-        button.warning:hover { filter: brightness(0.96); transform: translateY(-1px); }
-
-        button.danger {
-            background: var(--btn-danger-bg);
-            border-color: var(--btn-danger-border);
-            color: var(--btn-danger-text);
-        }
-        button.danger:hover { filter: brightness(0.96); transform: translateY(-1px); }
-
-        button.pdf-btn {
-            background: var(--btn-pdf-bg);
-            border-color: var(--btn-pdf-border);
-            color: var(--btn-pdf-text);
-        }
-        button.pdf-btn:hover { filter: brightness(0.96); transform: translateY(-1px); }
-
-        button.export-btn {
-            background: var(--btn-export-bg);
-            border-color: var(--btn-export-border);
-            color: var(--btn-export-text);
-        }
-
-        button.print-btn {
-            background: var(--btn-print-bg);
-            border-color: var(--btn-print-border);
-            color: var(--btn-print-text);
-        }
-
-        button.summary-btn {
-            background: var(--btn-summary-bg);
-            border-color: var(--btn-summary-border);
-            color: var(--btn-summary-text);
-        }
-
-        .status-msg {
-            font-size: 0.7rem;
-            background: var(--status-msg-bg);
-            padding: 0.3rem 1.2rem;
-            border-radius: 60px;
-            color: var(--status-msg-text);
-            border: 1px solid var(--stat-card-border);
-        }
-
-        .stats-panel {
+        .day-card-header .day-actions {
             display: flex;
-            gap: 2rem;
-            margin: 1.2rem 2rem;
-            padding: 0.9rem 1.6rem;
-            background: var(--stat-card-bg);
-            border-radius: 48px;
-            border: 1px solid var(--stat-card-border);
-            backdrop-filter: blur(2px);
+            gap: 6px;
         }
-        .stat-card {
-            display: flex;
-            align-items: baseline;
-            gap: 0.6rem;
-            font-size: 0.75rem;
-        }
-        .stat-label {
-            font-weight: 500;
+        .day-card-header .day-actions .btn-sm {
+            padding: 0.15rem 0.5rem;
+            font-size: 0.5rem;
+            border-radius: var(--radius-full);
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
             color: var(--text-secondary);
-        }
-        .stat-value {
-            font-weight: 700;
-            font-size: 1.1rem;
-            color: var(--btn-primary-bg);
-        }
-
-        .table-wrapper {
-            padding: 0 0 1rem 0;
-            overflow-x: auto;
-        }
-
-        .week-table {
-            min-width: 1300px;
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            font-size: 0.7rem;
-        }
-
-        .week-table th {
-            background: var(--table-header-bg);
-            padding: 1rem 0.5rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--table-border);
-            text-align: center;
-            font-size: 0.75rem;
-        }
-
-        .week-table td {
-            border-bottom: 1px solid var(--table-border);
-            padding: 0.8rem 0.4rem;
-            vertical-align: top;
-        }
-
-        .person-col {
-            background: var(--bg-container);
-            font-weight: 600;
-            color: var(--text-primary);
-            border-right: 1px solid var(--table-border);
-            position: sticky;
-            left: 0;
-            z-index: 1;
-            transition: background 0.2s;
-        }
-        .person-col.highlight {
-            background: var(--highlight-bg);
-            color: #1e2f3e;
-        }
-
-        .day-cell {
-            min-width: 230px;
-        }
-
-        .task-block {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .task-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .task-input {
-            flex: 1;
-            padding: 0.5rem 0.7rem;
-            border: 1px solid var(--input-border);
-            font-size: 0.7rem;
-            font-family: 'Courier New', monospace;
-            background: var(--input-bg);
-            border-radius: 14px;
-            color: var(--text-primary);
+            cursor: pointer;
             transition: all 0.15s;
         }
+        .day-card-header .day-actions .btn-sm:hover {
+            background: var(--border-light);
+            transform: translateY(-1px);
+        }
 
-        .task-input:focus {
-            border-color: var(--btn-primary-bg);
+        /* ============================================================
+           STUDENT ROWS – clean & spacious
+           ============================================================ */
+        .day-students {
+            padding: 0.2rem 0.1rem;
+        }
+
+        .student-row {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid var(--border-light);
+            align-items: start;
+            transition: background 0.15s ease;
+        }
+        .student-row:last-child {
+            border-bottom: none;
+        }
+        .student-row:hover {
+            background: var(--bg-card);
+        }
+
+        .student-name {
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: var(--text-primary);
+            padding-top: 0.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .student-name .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .student-name .progress-track {
+            flex: 1;
+            height: 3px;
+            background: var(--progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .student-name .progress-fill {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        .student-name .progress-label {
+            font-size: 0.5rem;
+            color: var(--text-muted);
+            min-width: 28px;
+            text-align: right;
+        }
+        .student-name .student-name-text {
+            display: block;
+        }
+        .student-name.highlight .student-name-text {
+            background: #fef3cf;
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+
+        .student-tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            padding: 0.1rem 0;
+        }
+        .task-row .task-label {
+            font-size: 0.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 45px;
+        }
+        .task-row .task-label.hifz-label {
+            color: var(--accent-teal);
+        }
+        .task-row .task-label.mura-label {
+            color: var(--accent-blue);
+        }
+
+        .task-row .task-select, .task-row .task-input {
+            padding: 0.1rem 0.2rem;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.5rem;
+            background: var(--bg-container);
+            color: var(--text-primary);
+            transition: border-color 0.15s;
+        }
+        .task-row .task-select {
+            min-width: 55px;
+        }
+        .task-row .task-input {
+            flex: 1;
+            min-width: 20px;
+            max-width: 35px;
+        }
+        .task-row .task-select:focus, .task-row .task-input:focus {
             outline: none;
-            box-shadow: 0 0 0 3px rgba(44,122,110,0.15);
+            border-color: var(--accent-blue);
+        }
+
+        .task-row .label-sm {
+            font-size: 0.45rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .task-row .label-sm.highlight {
+            color: var(--accent-teal);
         }
 
         .status-btn {
-            width: 38px;
-            height: 38px;
+            width: 24px;
+            height: 24px;
             border: none;
             cursor: pointer;
-            font-size: 1.2rem;
-            font-weight: bold;
+            font-size: 0.7rem;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 16px;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
+            border-radius: 6px;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
         }
         .status-btn.completed {
-            background: var(--status-completed-bg);
-            color: var(--status-completed-text);
-            border: 1px solid var(--status-completed-border);
+            background: var(--status-completed);
+            color: white;
         }
         .status-btn.incomplete {
-            background: var(--status-incomplete-bg);
-            color: var(--status-incomplete-text);
-            border: 1px solid var(--status-incomplete-border);
+            background: var(--status-incomplete);
+            color: white;
         }
         .status-btn:hover {
-            transform: scale(1.03);
-            filter: brightness(1.02);
-            box-shadow: var(--shadow-md);
-        }
-
-        .field-label-sm {
-            font-size: 0.6rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-            display: inline-block;
-            text-transform: uppercase;
-        }
-
-        .extra-save-container {
-            margin: 0.5rem 2rem 1rem 2rem;
-            display: flex;
-            gap: 12px;
-        }
-        .extra-save-container button {
-            background: var(--btn-primary-bg);
-            border: none;
-            color: white;
-            padding: 0.55rem 1.6rem;
+            transform: scale(1.05);
             box-shadow: var(--shadow-sm);
         }
-        .extra-save-container button.danger {
-            background: var(--btn-danger-bg);
-            color: var(--btn-danger-text);
-            border: 1px solid var(--btn-danger-border);
+
+        .sebutan-input {
+            padding: 0.1rem 0.3rem;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.5rem;
+            background: var(--bg-container);
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 60px;
+            max-width: 120px;
+            transition: border-color 0.15s;
+        }
+        .sebutan-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
         }
 
+        /* ============================================================
+           EXTRA SAVE
+           ============================================================ */
+        .extra-save-container {
+            margin: 0.3rem 1.5rem 1rem 1.5rem;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .extra-save-container .btn { padding: 0.4rem 1.2rem; }
+
+        /* ============================================================
+           NAMES PANEL
+           ============================================================ */
         .names-panel {
-            margin: 0.5rem 2rem 1.8rem 2rem;
-            background: var(--stat-card-bg);
-            border: 1px solid var(--stat-card-border);
-            border-radius: 32px;
-            padding: 1rem 1.6rem;
+            margin: 0.3rem 1.5rem 1.2rem 1.5rem;
+            padding: 0.8rem 1.2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
         }
-
+        .names-panel .panel-title {
+            font-weight: 500; font-size: 0.7rem;
+            color: var(--text-secondary); margin-bottom: 6px;
+        }
         .names-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 0.6rem;
-            margin-top: 0.8rem;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 0.4rem;
         }
-
-        .fixed-name {
-            background: var(--bg-container);
-            padding: 0.35rem 1rem;
-            font-size: 0.72rem;
-            font-weight: 500;
+        .names-grid .name-tag {
+            padding: 0.15rem 0.6rem; font-size: 0.6rem;
+            background: var(--bg-container); border: 1px solid var(--border-light);
+            border-radius: var(--radius-full); text-align: right;
             color: var(--text-primary);
-            border: 1px solid var(--table-border);
-            border-radius: 60px;
-            text-align: right;
-            transition: all 0.1s;
         }
 
-        footer {
-            padding: 0.8rem 2rem;
-            font-size: 0.6rem;
-            text-align: center;
-            border-top: 1px solid var(--border-light);
-            color: var(--text-secondary);
-            background: var(--bg-container);
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+        .footer {
+            padding: 0.6rem 1.5rem; font-size: 0.55rem;
+            text-align: center; border-top: 1px solid var(--border-light);
+            color: var(--text-muted); background: var(--bg-container);
+        }
+        .footer .footer-sig {
+            display: flex; justify-content: space-between;
+            margin-top: 0.3rem; font-size: 0.6rem;
+            flex-wrap: wrap; gap: 6px;
+        }
+        .footer .footer-sig .sig-line {
+            display: inline-block; width: 80px;
+            border-bottom: 1px solid var(--border-medium);
         }
 
-        .file-input-hidden {
-            display: none;
-        }
-
-        /* Modal Styles refined */
+        /* ============================================================
+           MODALS
+           ============================================================ */
         .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--modal-overlay);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(3px);
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(2px);
+            z-index: 1000; justify-content: center; align-items: center;
+            animation: modalFade 0.2s ease;
         }
-        .modal-content {
-            background: var(--modal-bg);
-            border-radius: 32px;
-            padding: 1.8rem;
-            max-width: 650px;
-            width: 90%;
-            max-height: 85vh;
-            overflow-y: auto;
-            box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border-light);
-            animation: modalFadeIn 0.2s ease;
-        }
-        @keyframes modalFadeIn {
+        @keyframes modalFade {
             from { opacity: 0; transform: scale(0.96); }
             to { opacity: 1; transform: scale(1); }
         }
+        .modal-content {
+            background: var(--bg-container); border-radius: var(--radius-lg);
+            padding: 1.5rem 1.8rem; max-width: 750px; width: 92%;
+            max-height: 85vh; overflow-y: auto;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border-light);
+        }
         .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.2rem;
-            padding-bottom: 0.6rem;
-            border-bottom: 1px solid var(--border-light);
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 1rem;
+            padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-light);
         }
-        .modal-header h3 {
-            font-size: 1.15rem;
-            font-weight: 600;
-        }
+        .modal-header h3 { font-size: 1rem; font-weight: 600; }
         .modal-close {
-            cursor: pointer;
-            font-size: 1.4rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 50%;
-            transition: background 0.1s;
+            cursor: pointer; font-size: 1.2rem; padding: 0.1rem 0.4rem;
+            border-radius: 50%; transition: background 0.15s;
+            color: var(--text-muted);
         }
-        .modal-close:hover {
-            background: var(--border-light);
+        .modal-close:hover { background: var(--border-light); color: var(--text-primary); }
+
+        .settings-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;
         }
+        .settings-grid .field-group { display: flex; flex-direction: column; gap: 3px; }
+        .settings-grid .field-group label {
+            font-size: 0.65rem; font-weight: 500; color: var(--text-secondary);
+        }
+        .settings-grid .field-group input, .settings-grid .field-group textarea {
+            padding: 0.3rem 0.5rem; border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm); background: var(--bg-card);
+            color: var(--text-primary); font-size: 0.7rem;
+            transition: border-color 0.15s;
+        }
+        .settings-grid .field-group input:focus, .settings-grid .field-group textarea:focus {
+            outline: none; border-color: var(--accent-blue);
+        }
+
         .summary-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.7rem;
-            border-radius: 20px;
-            overflow: hidden;
+            width: 100%; border-collapse: collapse; font-size: 0.65rem;
+            border-radius: var(--radius-sm); overflow: hidden;
         }
         .summary-table th, .summary-table td {
             border: 1px solid var(--border-light);
-            padding: 0.6rem;
+            padding: 0.4rem 0.5rem; text-align: center;
+        }
+        .summary-table th { background: var(--bg-card); font-weight: 600; }
+
+        .monthly-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 0.5rem; margin-top: 0.6rem;
+        }
+        .monthly-card {
+            background: var(--bg-card); padding: 0.4rem;
+            border-radius: var(--radius-sm); border: 1px solid var(--border-light);
             text-align: center;
         }
-        .summary-table th {
-            background: var(--table-header-bg);
-        }
+        .monthly-card .week-label { font-weight: 600; font-size: 0.65rem; }
+        .monthly-card .week-stats { font-size: 0.6rem; color: var(--text-secondary); }
 
-        @media (max-width: 900px) {
+        .file-input-hidden { display: none; }
+
+        .loading-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.2); backdrop-filter: blur(2px);
+            z-index: 2000; justify-content: center; align-items: center;
+        }
+        .loading-overlay.active { display: flex; }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 820px) {
             body { padding: 1rem; }
-            .toolbar { flex-direction: column; align-items: stretch; }
-            .stats-panel { flex-wrap: wrap; gap: 1rem; justify-content: center; }
-            .extra-save-container { flex-wrap: wrap; }
+            .toolbar { flex-direction: column; align-items: stretch; gap: 6px; }
+            .toolbar-left, .toolbar-right { flex-wrap: wrap; justify-content: center; }
+            .stats-panel { justify-content: center; gap: 0.8rem; margin: 0.8rem; padding: 0.6rem 1rem; }
+            .header { padding: 1rem 1.2rem; flex-direction: column; align-items: stretch; gap: 6px; }
+            .header .badges { justify-content: center; }
+            .settings-grid { grid-template-columns: 1fr; }
+            .student-row {
+                grid-template-columns: 1fr;
+                gap: 0.3rem;
+                padding: 0.4rem 0.6rem;
+            }
+            .student-name {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .student-name .progress-wrap { flex: 1; }
+            .days-container { padding: 0 0.8rem 1rem 0.8rem; gap: 0.8rem; }
+            .day-card-header { flex-direction: column; align-items: stretch; gap: 4px; }
+            .day-card-header .day-title { font-size: 0.8rem; flex-wrap: wrap; }
+            .task-row { flex-wrap: wrap; }
+            .task-row .task-select { min-width: 45px; }
+            .task-row .task-input { max-width: 28px; }
+            .sebutan-input { max-width: 100px; }
         }
 
+        @media (max-width: 480px) {
+            body { padding: 0.6rem; }
+            .header .brand-text h1 { font-size: 1rem; }
+            .stat-card { font-size: 0.6rem; }
+            .stat-card .stat-value { font-size: 0.85rem; }
+            .task-row .task-select { min-width: 40px; font-size: 0.4rem; }
+            .task-row .task-input { max-width: 24px; font-size: 0.4rem; }
+            .status-btn { width: 20px; height: 20px; font-size: 0.6rem; }
+            .day-card-header .day-title { font-size: 0.7rem; }
+            .student-name { font-size: 0.6rem; }
+            .modal-content { padding: 1rem; }
+        }
+
+        /* ============================================================
+           PRINT
+           ============================================================ */
         @media print {
-            body { background: white; padding: 0; margin: 0; }
-            .toolbar, .extra-save-container, .names-panel, footer, .status-msg, .stats-panel, .modal {
+            body { background: white !important; padding: 0 !important; margin: 0 !important; }
+            .app-container { box-shadow: none !important; border-radius: 0 !important; }
+            .toolbar, .extra-save-container, .names-panel, .status-msg,
+            .stats-panel .stat-card:not(:first-child),
+            .day-actions, .modal, .search-group,
+            #authContainer, .btn, .btn-dark, .btn-print, .btn-export, .btn-pdf,
+            .btn-csv, .btn-summary, .btn-warning, .btn-danger, .btn-primary,
+            .btn-settings, .loading-overlay {
                 display: none !important;
             }
-            .header { background: #2c5a7a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .week-table th, .week-table td { border: 1px solid #ccc !important; }
-            .status-btn { border: none !important; box-shadow: none !important; background: transparent !important; }
-            .task-input { border: none !important; background: transparent !important; padding: 0 !important; }
-            .elegant-system { box-shadow: none !important; border-radius: 0 !important; }
+            .header { border-bottom: 2px solid #c9a84c !important; }
+            .day-card { border: 1px solid #ccc !important; break-inside: avoid; }
+            .day-card-header { background: #f0f0f0 !important; }
+            .student-row { border-bottom: 1px solid #eee !important; }
+            .status-btn { background: transparent !important; border: 1px solid #ccc !important; }
+            .status-btn.completed { background: #2d7d6e !important; color: white !important; }
+            .status-btn.incomplete { background: #d47a7a !important; color: white !important; }
+            .task-select, .task-input, .sebutan-input { border: 1px solid #ccc !important; background: transparent !important; }
+            .footer { border-top: 1px solid #ccc !important; }
+            .footer-sig { display: flex !important; }
+            .top-performers { display: none !important; }
         }
     </style>
 </head>
 <body>
-<div class="elegant-system">
-    <div class="header">
-        <h1>
-            نظام الحفظ والمراجعة الأسبوعي
-            <span class="badge">حفظ · مراجعة · تسميع | ٩ طلاب</span>
-        </h1>
-        <div class="sub">
-            ✓ أنجز  ✗ لم ينجز · التاريخ الهجري والميلادي · حفظ تلقائي كل ٣٠ ثانية
-        </div>
-    </div>
 
-    <div class="toolbar">
-        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
-            <div class="nav-group">
-                <button id="prevWeekBtn" data-tooltip="الانتقال إلى الأسبوع السابق">◀ الأسبوع الماضي</button>
-                <button id="currentWeekBtn" data-tooltip="العودة إلى الأسبوع الحالي">هذا الأسبوع</button>
-                <button id="nextWeekBtn" data-tooltip="الانتقال إلى الأسبوع القادم">الأسبوع القادم ▶</button>
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+
+<div class="app-container">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <div class="brand">
+            <span class="brand-icon">📖</span>
+            <div class="brand-text">
+                <h1>نظام الحفظ والمراجعة</h1>
+                <span class="institution-name" id="institutionDisplay">معهد تحفيظ القرآن</span>
+                <div class="sub">٩ طلاب · <span>جدول أسبوعي</span></div>
             </div>
-            <div class="week-range" id="weekRangeDisplay">–</div>
         </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div class="header-badges">
+            <span class="badge"><span class="icon">✓</span> أنجز</span>
+            <span class="badge"><span class="icon">✗</span> لم ينجز</span>
+            <span class="badge">🕌 حفظ · مراجعة</span>
+        </div>
+    </header>
+
+    <!-- ===== TOOLBAR ===== -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="nav-group">
+                <button class="btn" id="prevWeekBtn" data-tooltip="الأسبوع السابق">◀</button>
+                <button class="btn btn-primary" id="currentWeekBtn" data-tooltip="الأسبوع الحالي">هذا الأسبوع</button>
+                <button class="btn" id="nextWeekBtn" data-tooltip="الأسبوع القادم">▶</button>
+            </div>
+            <span class="week-range" id="weekRangeDisplay">📅 –</span>
+        </div>
+        <div class="toolbar-right">
+            <div id="authContainer" style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+                <input class="auth-input" type="email" id="emailInput" placeholder="البريد الإلكتروني">
+                <input class="auth-input small" type="password" id="passwordInput" placeholder="كلمة المرور">
+                <button class="btn btn-primary" id="loginBtn" data-tooltip="تسجيل الدخول">دخول</button>
+                <button class="btn btn-warning" id="registerBtn" data-tooltip="إنشاء حساب">تسجيل</button>
+                <button class="btn btn-danger" id="logoutBtn" style="display:none;" data-tooltip="تسجيل الخروج">خروج</button>
+                <span id="userDisplay" style="font-size:0.6rem; color:var(--text-secondary);"></span>
+            </div>
             <div class="search-group">
                 <input type="text" id="searchInput" placeholder="🔍 ابحث عن طالب...">
                 <button id="clearSearchBtn" data-tooltip="مسح البحث">✖</button>
             </div>
-            <button id="darkModeToggle" data-tooltip="تبديل الوضع المظلم / الفاتح">🌓</button>
-            <button id="summaryBtn" class="summary-btn" data-tooltip="عرض تقرير ملخص الأسبوع">📊 ملخص</button>
-            <button id="copyToWeekBtn" class="warning" data-tooltip="نسخ الجدول الحالي إلى أسبوع آخر">📋 نسخ إلى أسبوع</button>
-            <button id="saveWeekBtn" class="primary" data-tooltip="حفظ جميع التغييرات للأسبوع الحالي">حفظ الأسبوع</button>
-            <button id="printBtn" class="print-btn" data-tooltip="طباعة الجدول مباشرة">🖨️ طباعة</button>
-            <button id="exportDataBtn" class="export-btn" data-tooltip="تصدير جميع البيانات إلى ملف JSON">📁 تصدير</button>
-            <button id="importDataBtn" class="export-btn" data-tooltip="استيراد بيانات من ملف JSON">📂 استيراد</button>
-            <button id="copyPrevBtn" class="warning" data-tooltip="نسخ بيانات الأسبوع الماضي إلى الأسبوع الحالي">نسخ سابق</button>
-            <button id="clearWeekBtn" class="danger" data-tooltip="تفريغ جميع بيانات الأسبوع الحالي">تفريغ</button>
-            <button id="pdfReportBtn" class="pdf-btn" data-tooltip="تصدير الجدول إلى ملف PDF">PDF</button>
+            <button class="btn btn-settings" id="settingsBtn" data-tooltip="الإعدادات">⚙️</button>
+            <button class="btn btn-dark" id="darkModeToggle" data-tooltip="الوضع المظلم">🌓</button>
+            <button class="btn btn-summary" id="summaryBtn" data-tooltip="ملخص الأسبوع">📊</button>
+            <button class="btn btn-summary" id="monthlyReportBtn" data-tooltip="تقرير الشهر">📅</button>
+            <button class="btn btn-warning" id="copyToWeekBtn" data-tooltip="نسخ إلى أسبوع">📋</button>
+            <button class="btn btn-primary" id="saveWeekBtn" data-tooltip="حفظ التغييرات">💾</button>
+            <button class="btn btn-print" id="printBtn" data-tooltip="طباعة">🖨️</button>
+            <button class="btn btn-csv" id="exportCSVBtn" data-tooltip="تصدير Excel">📊</button>
+            <button class="btn btn-export" id="exportDataBtn" data-tooltip="تصدير JSON">📁</button>
+            <button class="btn btn-export" id="importDataBtn" data-tooltip="استيراد JSON">📂</button>
+            <button class="btn btn-danger" id="clearWeekBtn" data-tooltip="تفريغ الأسبوع">🗑️</button>
+            <button class="btn btn-pdf" id="pdfReportBtn" data-tooltip="PDF رسمي">📄</button>
+            <button class="btn btn-summary" id="helpBtn" data-tooltip="المساعدة">❓</button>
         </div>
-        <div class="status-msg" id="statusMsg">جاهز</div>
+        <div class="status-msg" id="statusMsg">
+            <span>✓ جاهز</span>
+            <span class="last-saved" id="lastSavedDisplay"></span>
+        </div>
     </div>
 
+    <!-- ===== STATS ===== -->
     <div class="stats-panel" id="statsPanel">
-        <div class="stat-card"><span class="stat-label">✅ حفظ مكتمل:</span> <span class="stat-value" id="statHifz">0</span></div>
-        <div class="stat-card"><span class="stat-label">🔄 مراجعة مكتملة:</span> <span class="stat-value" id="statMura">0</span></div>
-        <div class="stat-card"><span class="stat-label">📊 الإجمالي:</span> <span class="stat-value" id="statTotal">0</span></div>
+        <div class="stat-card"><span class="stat-icon">✅</span><span class="stat-label">حفظ</span><span class="stat-value accent" id="statHifz">0</span></div>
+        <div class="stat-card"><span class="stat-icon">🔄</span><span class="stat-label">مراجعة</span><span class="stat-value accent" id="statMura">0</span></div>
+        <div class="stat-card"><span class="stat-icon">📊</span><span class="stat-label">الإجمالي</span><span class="stat-value" id="statTotal">0</span></div>
+        <div class="stat-card"><span class="stat-icon">📈</span><span class="stat-label">نسبة</span><span class="stat-value accent" id="statPercent">0%</span></div>
+        <div class="stat-card"><span class="stat-icon">⭐</span><span class="stat-label">المعدل</span><span class="stat-value accent" id="statAvg">0%</span></div>
+        <div class="top-performers" id="topPerformers" style="display:none;">
+            <span class="label">🏆 الأفضل</span>
+            <span class="rank-badge rank-1" id="top1"></span>
+            <span class="rank-badge rank-2" id="top2"></span>
+            <span class="rank-badge rank-3" id="top3"></span>
+        </div>
     </div>
 
-    <div class="table-wrapper">
-        <table class="week-table" id="weekTable">
-            <thead id="tableHead"></thead>
-            <tbody id="tableBody"></tbody>
-        </table>
-    </div>
+    <!-- ===== DAYS CARDS ===== -->
+    <div class="days-container" id="daysContainer"></div>
 
+    <!-- ===== EXTRA SAVE ===== -->
     <div class="extra-save-container">
-        <button id="extraSaveBtn" class="primary" data-tooltip="حفظ جميع التغييرات الحالية">حفظ جميع التغييرات</button>
-        <button id="resetAllBtn" class="danger" data-tooltip="حذف جميع البيانات بالكامل وإعادة التعيين">🗑️ إعادة تعيين الكل</button>
+        <button class="btn btn-primary" id="extraSaveBtn" data-tooltip="حفظ جميع التغييرات">💾 حفظ جميع التغييرات</button>
+        <button class="btn btn-danger" id="resetAllBtn" data-tooltip="حذف جميع البيانات نهائياً">🗑️ إعادة تعيين الكل</button>
     </div>
 
+    <!-- ===== NAMES ===== -->
     <div class="names-panel">
-        <div style="font-weight: 500; margin-bottom: 8px; font-size:0.75rem;">قائمة الطلاب التسعة</div>
+        <div class="panel-title">📋 قائمة الطلاب</div>
         <div class="names-grid" id="fixedNamesGrid"></div>
-        <div style="font-size:0.6rem; margin-top:8px;">يتم حفظ البيانات محلياً. تصدير/استيراد للنسخ الاحتياطي.</div>
     </div>
-    <footer>
-        يتم تخزين البيانات في المتصفح. كل أسبوع يبدأ يوم الاثنين. التاريخ الهجري دقيق.
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div>☁️ Firebase Firestore · كل أسبوع يبدأ يوم الاثنين · التاريخ الهجري دقيق</div>
+        <div class="footer-sig">
+            <span>📅 تاريخ التقرير: <span id="reportDate"></span></span>
+            <span>✍️ التوقيع: <span class="sig-line"></span></span>
+            <span>📌 الختم: <span class="sig-line"></span></span>
+        </div>
     </footer>
+
 </div>
 
-<!-- Modal for Summary -->
-<div id="summaryModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>📊 تقرير ملخص الأسبوع</h3>
-            <span class="modal-close" id="closeModalBtn">&times;</span>
-        </div>
-        <div id="summaryContent"></div>
-    </div>
-</div>
-
-<!-- Modal for Copy to Week -->
-<div id="copyWeekModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>📋 نسخ الجدول إلى أسبوع آخر</h3>
-            <span class="modal-close" id="closeCopyModalBtn">&times;</span>
-        </div>
-        <div style="margin-bottom: 1rem;">
-            <label style="display:block; margin-bottom:0.5rem;">اختر تاريخ الاثنين للأسبوع الهدف:</label>
-            <input type="date" id="targetMondayInput" style="padding:0.6rem; border-radius:20px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-primary); width:100%;">
-        </div>
-        <div style="display: flex; gap: 12px; justify-content: flex-end;">
-            <button id="cancelCopyBtn" class="danger">إلغاء</button>
-            <button id="confirmCopyBtn" class="primary">نسخ الآن</button>
-        </div>
-    </div>
-</div>
+<!-- ===== MODALS ===== -->
+<div id="summaryModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>📊 ملخص الأسبوع</h3><span class="modal-close" id="closeModalBtn">&times;</span></div><div id="summaryContent"></div></div></div>
+<div id="monthlyModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>📅 تقرير الشهر</h3><span class="modal-close" id="closeMonthlyBtn">&times;</span></div><div id="monthlyContent"></div></div></div>
+<div id="copyWeekModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>📋 نسخ الجدول</h3><span class="modal-close" id="closeCopyModalBtn">&times;</span></div><div style="margin-bottom:0.8rem;"><label style="display:block; font-size:0.7rem; font-weight:500; margin-bottom:0.3rem;">اختر تاريخ الاثنين الهدف:</label><input type="date" id="targetMondayInput" style="padding:0.4rem 0.6rem; border-radius:var(--radius-full); border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-primary); width:100%; font-size:0.7rem;"></div><div style="display:flex; gap:10px; justify-content:flex-end;"><button class="btn btn-danger" id="cancelCopyBtn">إلغاء</button><button class="btn btn-primary" id="confirmCopyBtn">نسخ</button></div></div></div>
+<div id="settingsModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>⚙️ الإعدادات</h3><span class="modal-close" id="closeSettingsBtn">&times;</span></div><div class="settings-grid"><div class="field-group"><label>🏫 اسم المعهد</label><input type="text" id="institutionInput" value="معهد تحفيظ القرآن"></div><div class="field-group"><label>👨‍🏫 اسم المعلم</label><input type="text" id="teacherInput" value="الأستاذ/ة"></div><div class="field-group"><label>📅 العام الدراسي</label><input type="text" id="yearInput" value="1446-1447"></div><div class="field-group"><label>📝 ملاحظات</label><textarea id="notesInput" rows="2" style="resize:vertical;"></textarea></div></div><div style="display:flex; gap:10px; justify-content:flex-end; margin-top:1rem;"><button class="btn btn-danger" id="cancelSettingsBtn">إلغاء</button><button class="btn btn-primary" id="saveSettingsBtn">💾 حفظ</button></div></div></div>
+<div id="helpModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>❓ المساعدة</h3><span class="modal-close" id="closeHelpBtn">&times;</span></div><div style="font-size:0.7rem; line-height:1.8;"><p><strong>📌 نظام الحفظ والمراجعة</strong></p><p>• <strong>تسجيل الدخول:</strong> أدخل بريدك الإلكتروني وكلمة المرور، ثم اضغط "دخول".</p><p>• <strong>إنشاء حساب:</strong> اضغط "تسجيل" (كلمة المرور 6 أحرف على الأقل).</p><p>• <strong>إدخال البيانات:</strong> اختر السورة، أدخل رقم الآية من–إلى، ثم اضغط ✓/✗.</p><p>• <strong>تحديد الكل:</strong> استخدم ✅ و ❌ في رأس كل يوم.</p><p>• <strong>حفظ:</strong> اضغط "حفظ الأسبوع" أو "حفظ جميع التغييرات".</p><p>• <strong>التقارير:</strong> "ملخص" للأسبوع، "شهري" للشهر.</p><p>• <strong>النسخ الاحتياطي:</strong> "تصدير" JSON، "استيراد" للاستعادة.</p><p style="margin-top:0.5rem; color:var(--text-muted);">☁️ جميع البيانات محفوظة في Firebase.</p></div></div></div>
 
 <input type="file" id="fileInput" accept=".json" class="file-input-hidden">
 
 <script>
+    // ============================================================
+    // FIREBASE CONFIG – GANTI DENGAN MILIK ANDA
+    // ============================================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBJVL4d1TpC2AsZ8EsaXTNRGVzU2X-o-xk",
+        authDomain: "jadual-tahfiz.firebaseapp.com",
+        projectId: "jadual-tahfiz",
+        storageBucket: "jadual-tahfiz.firebasestorage.app",
+        messagingSenderId: "614448933440",
+        appId: "1:614448933440:web:cb265483c68c8cccfb0da5"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // ============================================================
+    // SETTINGS
+    // ============================================================
+    const SETTINGS_KEY = "Tahfiz_Settings";
+    let appSettings = { institution: "معهد تحفيظ القرآن", teacher: "الأستاذ/ة", year: "1446-1447", notes: "" };
+
+    function loadSettings() {
+        const saved = localStorage.getItem(SETTINGS_KEY);
+        if (saved) { try { appSettings = JSON.parse(saved); } catch(e) {} }
+        document.getElementById('institutionDisplay').textContent = appSettings.institution;
+        document.getElementById('institutionInput').value = appSettings.institution;
+        document.getElementById('teacherInput').value = appSettings.teacher;
+        document.getElementById('yearInput').value = appSettings.year;
+        document.getElementById('notesInput').value = appSettings.notes || "";
+    }
+    function saveSettings() {
+        appSettings.institution = document.getElementById('institutionInput').value.trim() || "معهد تحفيظ القرآن";
+        appSettings.teacher = document.getElementById('teacherInput').value.trim() || "الأستاذ/ة";
+        appSettings.year = document.getElementById('yearInput').value.trim() || "1446-1447";
+        appSettings.notes = document.getElementById('notesInput').value.trim();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+        document.getElementById('institutionDisplay').textContent = appSettings.institution;
+        updateStatus("✅ تم حفظ الإعدادات");
+        document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    // ============================================================
+    // DATA
+    // ============================================================
+    const surahsWithNumbers = [
+        {num:1,name:"الفاتحة"},{num:2,name:"البقرة"},{num:3,name:"آل عمران"},{num:4,name:"النساء"},{num:5,name:"المائدة"},{num:6,name:"الأنعام"},{num:7,name:"الأعراف"},{num:8,name:"الأنفال"},{num:9,name:"التوبة"},{num:10,name:"يونس"},{num:11,name:"هود"},{num:12,name:"يوسف"},{num:13,name:"الرعد"},{num:14,name:"إبراهيم"},{num:15,name:"الحجر"},{num:16,name:"النحل"},{num:17,name:"الإسراء"},{num:18,name:"الكهف"},{num:19,name:"مريم"},{num:20,name:"طه"},{num:21,name:"الأنبياء"},{num:22,name:"الحج"},{num:23,name:"المؤمنون"},{num:24,name:"النور"},{num:25,name:"الفرقان"},{num:26,name:"الشعراء"},{num:27,name:"النمل"},{num:28,name:"القصص"},{num:29,name:"العنكبوت"},{num:30,name:"الروم"},{num:31,name:"لقمان"},{num:32,name:"السجدة"},{num:33,name:"الأحزاب"},{num:34,name:"سبأ"},{num:35,name:"فاطر"},{num:36,name:"يس"},{num:37,name:"الصافات"},{num:38,name:"ص"},{num:39,name:"الزمر"},{num:40,name:"غافر"},{num:41,name:"فصلت"},{num:42,name:"الشورى"},{num:43,name:"الزخرف"},{num:44,name:"الدخان"},{num:45,name:"الجاثية"},{num:46,name:"الأحقاف"},{num:47,name:"محمد"},{num:48,name:"الفتح"},{num:49,name:"الحجرات"},{num:50,name:"ق"},{num:51,name:"الذاريات"},{num:52,name:"الطور"},{num:53,name:"النجم"},{num:54,name:"القمر"},{num:55,name:"الرحمن"},{num:56,name:"الواقعة"},{num:57,name:"الحديد"},{num:58,name:"المجادلة"},{num:59,name:"الحشر"},{num:60,name:"الممتحنة"},{num:61,name:"الصف"},{num:62,name:"الجمعة"},{num:63,name:"المنافقون"},{num:64,name:"التغابن"},{num:65,name:"الطلاق"},{num:66,name:"التحريم"},{num:67,name:"الملك"},{num:68,name:"القلم"},{num:69,name:"الحاقة"},{num:70,name:"المعارج"},{num:71,name:"نوح"},{num:72,name:"الجن"},{num:73,name:"المزمل"},{num:74,name:"المدثر"},{num:75,name:"القيامة"},{num:76,name:"الإنسان"},{num:77,name:"المرسلات"},{num:78,name:"النبأ"},{num:79,name:"النازعات"},{num:80,name:"عبس"},{num:81,name:"التكوير"},{num:82,name:"الانفطار"},{num:83,name:"المطففين"},{num:84,name:"الانشقاق"},{num:85,name:"البروج"},{num:86,name:"الطارق"},{num:87,name:"الأعلى"},{num:88,name:"الغاشية"},{num:89,name:"الفجر"},{num:90,name:"البلد"},{num:91,name:"الشمس"},{num:92,name:"الليل"},{num:93,name:"الضحى"},{num:94,name:"الشرح"},{num:95,name:"التين"},{num:96,name:"العلق"},{num:97,name:"القدر"},{num:98,name:"البينة"},{num:99,name:"الزلزلة"},{num:100,name:"العاديات"},{num:101,name:"القارعة"},{num:102,name:"التكاثر"},{num:103,name:"العصر"},{num:104,name:"الهمزة"},{num:105,name:"الفيل"},{num:106,name:"قريش"},{num:107,name:"الماعون"},{num:108,name:"الكوثر"},{num:109,name:"الكافرون"},{num:110,name:"النصر"},{num:111,name:"المسد"},{num:112,name:"الإخلاص"},{num:113,name:"الفلق"},{num:114,name:"الناس"}
+    ];
+    const surahDisplay = surahsWithNumbers.map(s => `${s.num}. ${s.name}`);
+    const surahValues = surahsWithNumbers.map(s => s.name);
+
     const FIXED_NAMES = [
         "1. أبو آدم", "2. أبو عبد الله", "3. أبو عبد الرقيب", "4. أبو أحمد",
-        "5. أم آدم", "6. أم أحمد", "7. أم يوسف", "8. أم عثمان", "9. أم حمزة"
+        "5. أم آدم", "6. أم أحمد", "7. أم يوسف", "8. أم حسين", "9. أم معاذ"
     ];
-
-    const STORAGE_WEEK = "Tahfiz_Elegant_v21";
+    const STORAGE_WEEK = "Tahfiz_Firebase_v14";
     let weekDatabase = {};
     let currentMonday = null;
     let unsavedChanges = false;
     let currentSearchTerm = "";
+    let currentUser = null;
     let autoSaveInterval = null;
+    let lastSavedTime = null;
+    const dayNames = ["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"];
 
-    const dayNames = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function getMonday(d){ const date=new Date(d); const day=date.getDay(); const diff=(day===0?-6:1)-day; date.setDate(date.getDate()+diff); date.setHours(0,0,0,0); return date; }
+    function formatYMD(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function formatDateReadable(d){ return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }
+    function getHijriDate(d){ return moment(d).locale('ar').format('iD iMMMM iYYYY'); }
+    function getTodayMonday(){ return getMonday(new Date()); }
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>]/g, m => m==='&'?'&amp;':(m==='<'?'&lt;':'&gt;')); }
 
-    // Helper functions
-    function getMonday(date) {
-        const d = new Date(date);
-        const day = d.getDay();
-        const diff = (day === 0 ? -6 : 1) - day;
-        d.setDate(d.getDate() + diff);
-        d.setHours(0,0,0,0);
-        return d;
+    function getEmptyWeek(){ const w=[]; for(let p=0;p<9;p++){ const days=[]; for(let d=0;d<7;d++){ days.push({hifz:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},murajaah:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},sebutan:""}); } w.push(days); } return w; }
+
+    function migrateData(wd){
+        if(!Array.isArray(wd)) return wd;
+        for(let p=0;p<9;p++){ for(let d=0;d<7;d++){ if(wd[p]&&wd[p][d]){ const cell=wd[p][d]; if(!cell.hifz||typeof cell.hifz==='string'){ const oh=cell.hifz||""; const om=cell.murajaah||""; const os=cell.sebutan||""; wd[p][d]={hifz:{fromSurah:oh,toSurah:oh,fromAyah:"",toAyah:"",status:"✗"},murajaah:{fromSurah:om,toSurah:om,fromAyah:"",toAyah:"",status:"✗"},sebutan:os}; } else { if(!cell.hifz.fromSurah&&cell.hifz.surah){ cell.hifz.fromSurah=cell.hifz.surah||""; cell.hifz.toSurah=cell.hifz.surah||""; cell.hifz.fromAyah=cell.hifz.from||""; cell.hifz.toAyah=cell.hifz.to||""; delete cell.hifz.surah; delete cell.hifz.from; delete cell.hifz.to; } if(!cell.hifz.fromSurah) cell.hifz.fromSurah=""; if(!cell.hifz.toSurah) cell.hifz.toSurah=""; if(!cell.hifz.fromAyah) cell.hifz.fromAyah=""; if(!cell.hifz.toAyah) cell.hifz.toAyah=""; if(!cell.hifz.status) cell.hifz.status="✗"; if(typeof cell.murajaah==='string'){ const om=cell.murajaah; cell.murajaah={fromSurah:om,toSurah:om,fromAyah:"",toAyah:"",status:"✗"}; } else if(cell.murajaah&&!cell.murajaah.fromSurah&&cell.murajaah.surah){ cell.murajaah.fromSurah=cell.murajaah.surah||""; cell.murajaah.toSurah=cell.murajaah.surah||""; cell.murajaah.fromAyah=cell.murajaah.from||""; cell.murajaah.toAyah=cell.murajaah.to||""; delete cell.murajaah.surah; delete cell.murajaah.from; delete cell.murajaah.to; } if(cell.murajaah&&!cell.murajaah.fromSurah) cell.murajaah.fromSurah=""; if(cell.murajaah&&!cell.murajaah.toSurah) cell.murajaah.toSurah=""; if(cell.murajaah&&!cell.murajaah.fromAyah) cell.murajaah.fromAyah=""; if(cell.murajaah&&!cell.murajaah.toAyah) cell.murajaah.toAyah=""; if(cell.murajaah&&!cell.murajaah.status) cell.murajaah.status="✗"; } } else if(wd[p]){ wd[p][d]={hifz:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},murajaah:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},sebutan:""}; } } } return wd;
     }
 
-    function formatYMD(date) {
-        return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    // ============================================================
+    // FIREBASE
+    // ============================================================
+    function getUserDocRef(){ if(!currentUser) return null; return db.collection('users').doc(currentUser.uid); }
+    async function loadFromFirebase(){ if(!currentUser){ loadFromLocalStorage(); return; } showLoading(true); try{ const doc=await getUserDocRef().get(); if(doc.exists){ const data=doc.data(); if(data&&data.weekDatabase){ weekDatabase=data.weekDatabase; for(let key in weekDatabase){ if(Array.isArray(weekDatabase[key])) weekDatabase[key]=migrateData(weekDatabase[key]); } renderWeek(); updateStats(); updateStatus("☁️ تم التحميل"); } } else { await saveToFirebase(); } } catch(e){ console.error(e); updateStatus("❌ خطأ",true); loadFromLocalStorage(); } showLoading(false); }
+    async function saveToFirebase(){ if(!currentUser) return; try{ await getUserDocRef().set({weekDatabase:weekDatabase,lastUpdated:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); lastSavedTime=new Date(); updateLastSaved(); } catch(e){ console.error(e); updateStatus("❌ خطأ",true); saveToLocalStorage(); } }
+    function loadFromLocalStorage(){ const stored=localStorage.getItem(STORAGE_WEEK); if(stored){ weekDatabase=JSON.parse(stored); for(let key in weekDatabase){ if(Array.isArray(weekDatabase[key])) weekDatabase[key]=migrateData(weekDatabase[key]); } } else { weekDatabase={}; } }
+    function saveToLocalStorage(){ localStorage.setItem(STORAGE_WEEK,JSON.stringify(weekDatabase)); lastSavedTime=new Date(); updateLastSaved(); }
+
+    function showLoading(on){ document.getElementById('loadingOverlay').classList.toggle('active', on); }
+    function updateLastSaved(){ const el=document.getElementById('lastSavedDisplay'); if(lastSavedTime){ el.textContent='آخر حفظ: '+lastSavedTime.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); } else { el.textContent=''; } }
+
+    function initWeekIfNeeded(md){ const key=formatYMD(md); if(!weekDatabase[key]) weekDatabase[key]=getEmptyWeek(); return weekDatabase[key]; }
+    function getCurrentWeekData(){ if(!currentMonday) return null; return initWeekIfNeeded(currentMonday); }
+
+    function collectAndUpdate(){
+        if(!currentMonday) return false;
+        const key=formatYMD(currentMonday); const wd=getCurrentWeekData();
+        for(let p=0;p<9;p++){ for(let d=0;d<7;d++){ const hFS=document.getElementById(`hifz_fromSurah_${p}_${d}`)?.value||""; const hTS=document.getElementById(`hifz_toSurah_${p}_${d}`)?.value||""; const hFA=document.getElementById(`hifz_fromAyah_${p}_${d}`)?.value||""; const hTA=document.getElementById(`hifz_toAyah_${p}_${d}`)?.value||""; const hS=document.getElementById(`hifz_status_${p}_${d}`)?.getAttribute("data-status")||"✗"; const mFS=document.getElementById(`mura_fromSurah_${p}_${d}`)?.value||""; const mTS=document.getElementById(`mura_toSurah_${p}_${d}`)?.value||""; const mFA=document.getElementById(`mura_fromAyah_${p}_${d}`)?.value||""; const mTA=document.getElementById(`mura_toAyah_${p}_${d}`)?.value||""; const mS=document.getElementById(`mura_status_${p}_${d}`)?.getAttribute("data-status")||"✗"; const st=document.getElementById(`sebutan_txt_${p}_${d}`)?.value||""; wd[p][d]={hifz:{fromSurah:hFS,toSurah:hTS,fromAyah:hFA,toAyah:hTA,status:hS},murajaah:{fromSurah:mFS,toSurah:mTS,fromAyah:mFA,toAyah:mTA,status:mS},sebutan:st}; } }
+        weekDatabase[key]=wd; if(currentUser) saveToFirebase(); else saveToLocalStorage(); updateStats(); return true;
     }
 
-    function formatDateReadable(date) {
-        return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    function updateStats(){
+        const wd=getCurrentWeekData(); if(!wd) return;
+        let h=0,m=0; for(let p=0;p<9;p++){ for(let d=0;d<7;d++){ const cell=wd[p][d]; if(cell?.hifz?.status==='✓') h++; if(cell?.murajaah?.status==='✓') m++; } }
+        const total=h+m; const pct=Math.round((total/(9*7*2))*100);
+        document.getElementById('statHifz').innerText=h; document.getElementById('statMura').innerText=m; document.getElementById('statTotal').innerText=total; document.getElementById('statPercent').innerText=pct+'%';
+        let avgSum=0; for(let p=0;p<9;p++){ let c=0; for(let d=0;d<7;d++){ const cell=wd[p][d]; if(cell?.hifz?.status==='✓') c++; if(cell?.murajaah?.status==='✓') c++; } avgSum += (c/14)*100; }
+        document.getElementById('statAvg').innerText = Math.round(avgSum/9)+'%';
+        const ranks=[]; for(let p=0;p<9;p++){ let c=0; for(let d=0;d<7;d++){ const cell=wd[p][d]; if(cell?.hifz?.status==='✓') c++; if(cell?.murajaah?.status==='✓') c++; } ranks.push({idx:p,score:c}); }
+        ranks.sort((a,b)=>b.score-a.score);
+        const top=document.getElementById('topPerformers');
+        if(ranks[0]?.score>0){ top.style.display='flex'; document.getElementById('top1').innerText=FIXED_NAMES[ranks[0].idx].replace(/^\d+\.\s*/,'')+'('+ranks[0].score+')'; document.getElementById('top2').innerText=ranks[1]?FIXED_NAMES[ranks[1].idx].replace(/^\d+\.\s*/,'')+'('+ranks[1].score+')':''; document.getElementById('top3').innerText=ranks[2]?FIXED_NAMES[ranks[2].idx].replace(/^\d+\.\s*/,'')+'('+ranks[2].score+')':''; } else { top.style.display='none'; }
+        updateProgressBars(wd);
     }
 
-    function getHijriDate(date) {
-        return moment(date).locale('ar').format('iD iMMMM iYYYY');
-    }
+    function updateProgressBars(wd){ for(let p=0;p<9;p++){ let c=0; for(let d=0;d<7;d++){ const cell=wd[p][d]; if(cell?.hifz?.status==='✓') c++; if(cell?.murajaah?.status==='✓') c++; } const pct=Math.round((c/14)*100); const fill=document.getElementById(`progress_fill_${p}`); const label=document.getElementById(`progress_label_${p}`); if(fill) fill.style.width=pct+'%'; if(label) label.textContent=pct+'%'; } }
 
-    function getTodayMonday() {
-        return getMonday(new Date());
-    }
+    function toggleStatus(btn){ let curr=btn.getAttribute("data-status"); let ns=curr==="✗"?"✓":"✗"; btn.innerHTML=ns; btn.setAttribute("data-status",ns); btn.className='status-btn '+(ns==='✓'?'completed':'incomplete'); setUnsaved(true); updateStats(); }
 
-    function getEmptyWeek() {
-        const week = [];
-        for (let p = 0; p < 9; p++) {
-            const days = [];
-            for (let d = 0; d < 7; d++) {
-                days.push({ hifz: { text: "", status: "✗" }, murajaah: { text: "", status: "✗" }, sebutan: "" });
+    function setUnsaved(s){ unsavedChanges=s; const st=document.getElementById('statusMsg'); if(s){ st.innerHTML="⚠️ تغييرات غير محفوظة"; st.style.background="#fef3c7"; st.style.color="#92400e"; } else { st.innerHTML="✓ جميع التغييرات محفوظة"; st.style.background="var(--status-completed-bg)"; st.style.color="var(--accent-teal)"; } updateLastSaved(); }
+
+    function updateStatus(msg,isError=false){ const el=document.getElementById('statusMsg'); el.innerHTML=msg; el.style.background=isError?"#fee2e2":"#e8f0fe"; el.style.color=isError?"#b91c1c":"#2c5a7a"; setTimeout(()=>{ if(!unsavedChanges){ el.innerHTML="✓ جميع التغييرات محفوظة"; el.style.background="var(--status-completed-bg)"; el.style.color="var(--accent-teal)"; } else { el.innerHTML="⚠️ تغييرات غير محفوظة"; el.style.background="#fef3c7"; el.style.color="#92400e"; } updateLastSaved(); },3000); }
+
+    function saveCurrentWeek(show=true){ if(!currentMonday) return; collectAndUpdate(); setUnsaved(false); if(show) updateStatus(`✅ حفظ ${formatYMD(currentMonday)}`); }
+
+    function startAutoSave(){ if(autoSaveInterval) clearInterval(autoSaveInterval); autoSaveInterval=setInterval(()=>{ if(unsavedChanges&&currentMonday){ collectAndUpdate(); setUnsaved(false); const st=document.getElementById('statusMsg'); st.innerHTML="💾 حفظ تلقائي"; st.style.background="#d1fae5"; st.style.color="#065f46"; setTimeout(()=>{ if(!unsavedChanges){ st.innerHTML="✓ جميع التغييرات محفوظة"; st.style.background="var(--status-completed-bg)"; st.style.color="var(--accent-teal)"; } updateLastSaved(); },2000); } },30000); }
+
+    function applySearchHighlight(){ const term=currentSearchTerm.trim().toLowerCase(); document.querySelectorAll('.student-name').forEach(el=>{ const name=el.querySelector('.student-name-text')?.innerText?.toLowerCase()||''; el.classList.toggle('highlight', term!==''&&name.includes(term)); }); }
+
+    function markDayAll(dayIdx,status){ if(!currentMonday) return; const wd=getCurrentWeekData(); for(let p=0;p<9;p++){ const cell=wd[p][dayIdx]; if(cell){ cell.hifz.status=status; cell.murajaah.status=status; const hBtn=document.getElementById(`hifz_status_${p}_${dayIdx}`); const mBtn=document.getElementById(`mura_status_${p}_${dayIdx}`); if(hBtn){ hBtn.innerHTML=status; hBtn.setAttribute("data-status",status); hBtn.className='status-btn '+(status==='✓'?'completed':'incomplete'); } if(mBtn){ mBtn.innerHTML=status; mBtn.setAttribute("data-status",status); mBtn.className='status-btn '+(status==='✓'?'completed':'incomplete'); } } } weekDatabase[formatYMD(currentMonday)]=wd; if(currentUser) saveToFirebase(); else saveToLocalStorage(); setUnsaved(false); updateStats(); updateStatus(`✅ تم تحديث ${dayNames[dayIdx]}`); }
+
+    // ============================================================
+    // AUTH
+    // ============================================================
+    async function registerUser(e,p){ try{ await auth.createUserWithEmailAndPassword(e,p); updateStatus("✅ تم إنشاء الحساب!"); } catch(err){ updateStatus("❌ "+err.message,true); } }
+    async function loginUser(e,p){ try{ await auth.signInWithEmailAndPassword(e,p); updateStatus("✅ تم تسجيل الدخول!"); } catch(err){ updateStatus("❌ "+err.message,true); } }
+    async function logoutUser(){ try{ await auth.signOut(); updateStatus("✅ تم الخروج"); } catch(err){ updateStatus("❌ "+err.message,true); } }
+    function updateAuthUI(user){ const login=document.getElementById('loginBtn'); const reg=document.getElementById('registerBtn'); const logout=document.getElementById('logoutBtn'); const em=document.getElementById('emailInput'); const pw=document.getElementById('passwordInput'); const disp=document.getElementById('userDisplay'); if(user){ login.style.display='none'; reg.style.display='none'; logout.style.display='inline-flex'; em.style.display='none'; pw.style.display='none'; disp.textContent='👤 '+user.email; currentUser=user; loadFromFirebase(); } else { login.style.display='inline-flex'; reg.style.display='inline-flex'; logout.style.display='none'; em.style.display='inline-block'; pw.style.display='inline-block'; disp.textContent=''; currentUser=null; loadFromLocalStorage(); renderWeek(); updateStats(); } }
+
+    function loadWeek(md){ if(unsavedChanges&&confirm("تغييرات غير محفوظة. حفظ؟")) saveCurrentWeek(false); else if(unsavedChanges) setUnsaved(false); currentMonday=new Date(md); currentMonday.setHours(0,0,0,0); initWeekIfNeeded(currentMonday); renderWeek(); updateStats(); applySearchHighlight(); }
+    function prevWeek(){ if(currentMonday){ const d=new Date(currentMonday); d.setDate(d.getDate()-7); loadWeek(d); } }
+    function nextWeek(){ if(currentMonday){ const d=new Date(currentMonday); d.setDate(d.getDate()+7); loadWeek(d); } }
+    function goCurrentWeek(){ loadWeek(getTodayMonday()); }
+
+    function renderFixedNames(){ document.getElementById('fixedNamesGrid').innerHTML=FIXED_NAMES.map(n=>`<div class="name-tag">${escapeHtml(n)}</div>`).join(''); }
+
+    // ============================================================
+    // RENDER – VERTICAL LAYOUT
+    // ============================================================
+    function renderWeek(){
+        if(!currentMonday) return;
+        const wd=getCurrentWeekData();
+        const startD=new Date(currentMonday);
+        const endD=new Date(currentMonday); endD.setDate(endD.getDate()+6);
+        const monthName=startD.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+        const weekNum=Math.ceil((startD.getDate()+(startD.getDay()===0?6:startD.getDay()-1))/7);
+        document.getElementById('weekRangeDisplay').innerHTML=`📅 الأسبوع ${weekNum} – ${monthName} (${formatYMD(startD)} – ${formatYMD(endD)})`;
+        document.getElementById('reportDate').textContent=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+
+        let optHtml=''; surahDisplay.forEach((d,i)=>{ optHtml+=`<option value="${surahValues[i]}">${d}</option>`; });
+
+        let containerHtml='';
+        for(let d=0; d<7; d++){
+            const dayDate=new Date(currentMonday);
+            dayDate.setDate(currentMonday.getDate()+d);
+            const greg=formatDateReadable(dayDate);
+            const hijri=getHijriDate(dayDate);
+
+            containerHtml+=`<div class="day-card">
+                <div class="day-card-header">
+                    <div class="day-title">
+                        ${dayNames[d]}
+                        <span class="date">${greg}</span>
+                        <span class="hijri">${hijri}</span>
+                    </div>
+                    <div class="day-actions">
+                        <button class="btn-sm mark-all-complete" data-day="${d}" data-status="✓" data-tooltip="تحديد الكل مكتمل">✅</button>
+                        <button class="btn-sm mark-all-incomplete" data-day="${d}" data-status="✗" data-tooltip="تحديد الكل غير مكتمل">❌</button>
+                    </div>
+                </div>
+                <div class="day-students">`;
+
+            for(let p=0; p<9; p++){
+                const cell=wd[p][d]||{hifz:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},murajaah:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},sebutan:""};
+                const h=cell.hifz||{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"};
+                const m=cell.murajaah||{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"};
+                const s=cell.sebutan||"";
+                const hCls=h.status==='✓'?'completed':'incomplete';
+                const mCls=m.status==='✓'?'completed':'incomplete';
+
+                const hFSel=optHtml.replace(/>${h.fromSurah}</,` selected>${h.fromSurah}<`);
+                const hTSel=optHtml.replace(/>${h.toSurah}</,` selected>${h.toSurah}<`);
+                const mFSel=optHtml.replace(/>${m.fromSurah}</,` selected>${m.fromSurah}<`);
+                const mTSel=optHtml.replace(/>${m.toSurah}</,` selected>${m.toSurah}<`);
+
+                containerHtml+=`
+                    <div class="student-row">
+                        <div class="student-name" id="studentName_${p}">
+                            <span class="student-name-text">${escapeHtml(FIXED_NAMES[p])}</span>
+                            <div class="progress-wrap">
+                                <div class="progress-track"><div class="progress-fill" id="progress_fill_${p}_${d}" style="width:0%;"></div></div>
+                                <span class="progress-label" id="progress_label_${p}_${d}">0%</span>
+                            </div>
+                        </div>
+                        <div class="student-tasks">
+                            <div class="task-row">
+                                <span class="task-label hifz-label">📖 حفظ</span>
+                                <span class="label-sm highlight">من</span>
+                                <select class="task-select" id="hifz_fromSurah_${p}_${d}">${hFSel}</select>
+                                <span class="label-sm highlight">إلى</span>
+                                <select class="task-select" id="hifz_toSurah_${p}_${d}">${hTSel}</select>
+                                <span class="label-sm">آية</span>
+                                <input type="number" class="task-input" id="hifz_fromAyah_${p}_${d}" placeholder="من" value="${escapeHtml(h.fromAyah)}">
+                                <input type="number" class="task-input" id="hifz_toAyah_${p}_${d}" placeholder="إلى" value="${escapeHtml(h.toAyah)}">
+                                <button class="status-btn ${hCls}" id="hifz_status_${p}_${d}" data-status="${h.status}">${h.status}</button>
+                            </div>
+                            <div class="task-row">
+                                <span class="task-label mura-label">🔄 مراجعة</span>
+                                <span class="label-sm highlight">من</span>
+                                <select class="task-select" id="mura_fromSurah_${p}_${d}">${mFSel}</select>
+                                <span class="label-sm highlight">إلى</span>
+                                <select class="task-select" id="mura_toSurah_${p}_${d}">${mTSel}</select>
+                                <span class="label-sm">آية</span>
+                                <input type="number" class="task-input" id="mura_fromAyah_${p}_${d}" placeholder="من" value="${escapeHtml(m.fromAyah)}">
+                                <input type="number" class="task-input" id="mura_toAyah_${p}_${d}" placeholder="إلى" value="${escapeHtml(m.toAyah)}">
+                                <button class="status-btn ${mCls}" id="mura_status_${p}_${d}" data-status="${m.status}">${m.status}</button>
+                            </div>
+                            <div class="task-row">
+                                <span class="task-label" style="font-size:0.5rem;font-weight:600;color:var(--text-muted);">🗣️ تسميع</span>
+                                <input type="text" class="sebutan-input" id="sebutan_txt_${p}_${d}" value="${escapeHtml(s)}" placeholder="ملاحظات...">
+                            </div>
+                        </div>
+                    </div>
+                `;
             }
-            week.push(days);
+
+            containerHtml+=`</div></div>`;
         }
-        return week;
-    }
 
-    function loadStorage() {
-        const stored = localStorage.getItem(STORAGE_WEEK);
-        if (stored) {
-            weekDatabase = JSON.parse(stored);
-            for (let key in weekDatabase) {
-                const wk = weekDatabase[key];
-                if (Array.isArray(wk)) {
-                    for (let p = 0; p < 9; p++) {
-                        for (let d = 0; d < 7; d++) {
-                            if (wk[p]?.[d]) {
-                                if (!wk[p][d].hifz || typeof wk[p][d].hifz === 'string') {
-                                    const oldH = wk[p][d].hifz || "";
-                                    const oldM = wk[p][d].murajaah || "";
-                                    const oldS = wk[p][d].sebutan || "";
-                                    wk[p][d] = { hifz: { text: oldH, status: "✗" }, murajaah: { text: oldM, status: "✗" }, sebutan: oldS };
-                                } else {
-                                    if (!wk[p][d].hifz.status) wk[p][d].hifz.status = "✗";
-                                    if (!wk[p][d].murajaah.status) wk[p][d].murajaah.status = "✗";
-                                }
-                            } else if (wk[p]) {
-                                wk[p][d] = { hifz: { text: "", status: "✗" }, murajaah: { text: "", status: "✗" }, sebutan: "" };
-                            }
-                        }
-                    }
-                }
-            }
-            persistWeekData();
-        } else {
-            weekDatabase = {};
-        }
-    }
+        document.getElementById('daysContainer').innerHTML = containerHtml;
 
-    function persistWeekData() {
-        localStorage.setItem(STORAGE_WEEK, JSON.stringify(weekDatabase));
-    }
+        // Attach event listeners
+        for(let p=0; p<9; p++){
+            for(let d=0; d<7; d++){
+                const hFS=document.getElementById(`hifz_fromSurah_${p}_${d}`);
+                const hTS=document.getElementById(`hifz_toSurah_${p}_${d}`);
+                const hFA=document.getElementById(`hifz_fromAyah_${p}_${d}`);
+                const hTA=document.getElementById(`hifz_toAyah_${p}_${d}`);
+                const mFS=document.getElementById(`mura_fromSurah_${p}_${d}`);
+                const mTS=document.getElementById(`mura_toSurah_${p}_${d}`);
+                const mFA=document.getElementById(`mura_fromAyah_${p}_${d}`);
+                const mTA=document.getElementById(`mura_toAyah_${p}_${d}`);
+                const seb=document.getElementById(`sebutan_txt_${p}_${d}`);
+                const hBtn=document.getElementById(`hifz_status_${p}_${d}`);
+                const mBtn=document.getElementById(`mura_status_${p}_${d}`);
 
-    function initWeekIfNeeded(mondayDate) {
-        const key = formatYMD(mondayDate);
-        if (!weekDatabase[key]) {
-            weekDatabase[key] = getEmptyWeek();
-            persistWeekData();
-        }
-        return weekDatabase[key];
-    }
-
-    function getCurrentWeekData() {
-        if (!currentMonday) return null;
-        return initWeekIfNeeded(currentMonday);
-    }
-
-    function collectAndUpdate() {
-        if (!currentMonday) return false;
-        const key = formatYMD(currentMonday);
-        const weekData = getCurrentWeekData();
-        for (let p = 0; p < 9; p++) {
-            for (let d = 0; d < 7; d++) {
-                const hifzText = document.getElementById(`hifz_txt_${p}_${d}`)?.value || "";
-                const hifzStatus = document.getElementById(`hifz_status_${p}_${d}`)?.getAttribute("data-status") || "✗";
-                const muraText = document.getElementById(`mura_txt_${p}_${d}`)?.value || "";
-                const muraStatus = document.getElementById(`mura_status_${p}_${d}`)?.getAttribute("data-status") || "✗";
-                const sebutanText = document.getElementById(`sebutan_txt_${p}_${d}`)?.value || "";
-                weekData[p][d] = { hifz: { text: hifzText, status: hifzStatus }, murajaah: { text: muraText, status: muraStatus }, sebutan: sebutanText };
+                const mark=()=>setUnsaved(true);
+                if(hFS) hFS.addEventListener('change',mark);
+                if(hTS) hTS.addEventListener('change',mark);
+                if(hFA) hFA.addEventListener('input',mark);
+                if(hTA) hTA.addEventListener('input',mark);
+                if(mFS) mFS.addEventListener('change',mark);
+                if(mTS) mTS.addEventListener('change',mark);
+                if(mFA) mFA.addEventListener('input',mark);
+                if(mTA) mTA.addEventListener('input',mark);
+                if(seb) seb.addEventListener('input',mark);
+                if(hBtn) hBtn.addEventListener('click',()=>toggleStatus(hBtn));
+                if(mBtn) mBtn.addEventListener('click',()=>toggleStatus(mBtn));
             }
         }
-        weekDatabase[key] = weekData;
-        persistWeekData();
-        updateStatistics();
-        return true;
-    }
 
-    function updateStatistics() {
-        const weekData = getCurrentWeekData();
-        if (!weekData) return;
-        let hifzCompleted = 0, muraCompleted = 0;
-        for (let p = 0; p < 9; p++) {
-            for (let d = 0; d < 7; d++) {
-                const cell = weekData[p][d];
-                if (cell?.hifz?.status === '✓') hifzCompleted++;
-                if (cell?.murajaah?.status === '✓') muraCompleted++;
-            }
-        }
-        document.getElementById('statHifz').innerText = hifzCompleted;
-        document.getElementById('statMura').innerText = muraCompleted;
-        document.getElementById('statTotal').innerText = hifzCompleted + muraCompleted;
-    }
-
-    function toggleStatus(btn) {
-        let curr = btn.getAttribute("data-status");
-        let newStat = curr === "✗" ? "✓" : "✗";
-        btn.innerHTML = newStat;
-        btn.setAttribute("data-status", newStat);
-        if (newStat === "✓") {
-            btn.classList.remove("incomplete");
-            btn.classList.add("completed");
-        } else {
-            btn.classList.remove("completed");
-            btn.classList.add("incomplete");
-        }
-        setUnsaved(true);
-        updateStatistics();
-    }
-
-    function setUnsaved(status) {
-        unsavedChanges = status;
-        const stDiv = document.getElementById('statusMsg');
-        if (status) {
-            stDiv.innerHTML = "⚠️ توجد تغييرات غير محفوظة";
-            stDiv.style.background = "#fef3c7";
-            stDiv.style.color = "#92400e";
-        } else {
-            stDiv.innerHTML = "✓ جميع التغييرات محفوظة";
-            stDiv.style.background = "#e8f5ed";
-            stDiv.style.color = "#2c7a6e";
-        }
-    }
-
-    function updateStatus(msg, isError = false) {
-        const el = document.getElementById('statusMsg');
-        el.innerHTML = msg;
-        if (isError) {
-            el.style.background = "#fee9e9";
-            el.style.color = "#b64545";
-        } else {
-            el.style.background = "#e8f0fe";
-            el.style.color = "#2c5a7a";
-        }
-        setTimeout(() => {
-            if (!unsavedChanges) {
-                el.innerHTML = "✓ جميع التغييرات محفوظة";
-                el.style.background = "#e8f5ed";
-                el.style.color = "#2c7a6e";
-            } else {
-                el.innerHTML = "⚠️ توجد تغييرات غير محفوظة";
-                el.style.background = "#fef3c7";
-                el.style.color = "#92400e";
-            }
-        }, 3000);
-    }
-
-    function saveCurrentWeek(showMessage = true) {
-        if (!currentMonday) return;
-        collectAndUpdate();
-        setUnsaved(false);
-        if (showMessage) updateStatus(`✅ تم حفظ أسبوع ${formatYMD(currentMonday)}`);
-    }
-
-    function startAutoSave() {
-        if (autoSaveInterval) clearInterval(autoSaveInterval);
-        autoSaveInterval = setInterval(() => {
-            if (unsavedChanges && currentMonday) {
-                collectAndUpdate();
-                setUnsaved(false);
-                const stDiv = document.getElementById('statusMsg');
-                const originalMsg = stDiv.innerHTML;
-                stDiv.innerHTML = "💾 تم الحفظ تلقائياً";
-                stDiv.style.background = "#d1fae5";
-                stDiv.style.color = "#065f46";
-                setTimeout(() => {
-                    if (!unsavedChanges) {
-                        stDiv.innerHTML = "✓ جميع التغييرات محفوظة";
-                        stDiv.style.background = "#e8f5ed";
-                        stDiv.style.color = "#2c7a6e";
-                    } else {
-                        stDiv.innerHTML = originalMsg;
-                    }
-                }, 2000);
-            }
-        }, 30000);
-    }
-
-    function applySearchHighlight() {
-        const searchTerm = currentSearchTerm.trim().toLowerCase();
-        const rows = document.querySelectorAll('#tableBody tr');
-        rows.forEach((row) => {
-            const nameCell = row.querySelector('.person-col');
-            if (nameCell) {
-                const name = nameCell.innerText.toLowerCase();
-                if (searchTerm !== "" && name.includes(searchTerm)) {
-                    nameCell.classList.add('highlight');
-                } else {
-                    nameCell.classList.remove('highlight');
-                }
-            }
+        document.querySelectorAll('.mark-all-complete,.mark-all-incomplete').forEach(btn=>{
+            btn.addEventListener('click',function(e){
+                e.stopPropagation();
+                const dayIdx=parseInt(this.getAttribute('data-day'));
+                const status=this.getAttribute('data-status');
+                markDayAll(dayIdx,status);
+            });
         });
-    }
 
-    function exportAllData() {
-        saveCurrentWeek(false);
-        const dataStr = JSON.stringify(weekDatabase, null, 2);
-        const blob = new Blob([dataStr], {type: "application/json"});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `jadual_tahfiz_backup_${formatYMD(new Date())}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        updateStatus("📁 تم تصدير جميع البيانات بنجاح");
-    }
-
-    function importDataFromFile(file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if (typeof imported === 'object' && imported !== null) {
-                    weekDatabase = imported;
-                    persistWeekData();
-                    if (currentMonday) {
-                        const key = formatYMD(currentMonday);
-                        if (!weekDatabase[key]) initWeekIfNeeded(currentMonday);
-                        renderWeek();
-                        updateStatistics();
-                    }
-                    updateStatus("📂 تم استيراد البيانات بنجاح");
-                } else {
-                    throw new Error("Invalid format");
-                }
-            } catch(err) {
-                updateStatus("❌ خطأ: الملف غير صالح", true);
-            }
-        };
-        reader.readAsText(file);
-    }
-
-    function resetAllData() {
-        if (confirm("⚠️ تحذير: هذا الإجراء سيمحو جميع البيانات المخزنة نهائياً. لا يمكن التراجع. هل أنت متأكد؟")) {
-            if (confirm("تأكيد نهائي: هل تريد حذف كل جداول الحفظ والمراجعة؟")) {
-                weekDatabase = {};
-                persistWeekData();
-                currentMonday = getTodayMonday();
-                initWeekIfNeeded(currentMonday);
-                renderWeek();
-                updateStatistics();
-                setUnsaved(false);
-                updateStatus("🗑️ تم حذف جميع البيانات وإعادة التعيين");
-            }
-        }
-    }
-
-    function copyCurrentWeekTo(targetMondayDate) {
-        if (!currentMonday) return;
-        const sourceKey = formatYMD(currentMonday);
-        const sourceData = weekDatabase[sourceKey];
-        if (!sourceData) {
-            updateStatus("لا توجد بيانات في الأسبوع الحالي للنسخ", true);
-            return false;
-        }
-        const targetKey = formatYMD(targetMondayDate);
-        weekDatabase[targetKey] = JSON.parse(JSON.stringify(sourceData));
-        persistWeekData();
-        updateStatus(`✅ تم نسخ الأسبوع ${sourceKey} إلى الأسبوع ${targetKey}`);
-        return true;
-    }
-
-    function printWeek() {
-        saveCurrentWeek(false);
-        window.print();
-    }
-
-    function showSummary() {
-        const weekData = getCurrentWeekData();
-        if (!weekData) return;
-        let html = `<table class="summary-table">
-            <thead><tr><th>الطالب</th><th>حفظ (✓)</th><th>مراجعة (✓)</th><th>الإجمالي</th></tr></thead>
-            <tbody>`;
-        let totalHifz = 0, totalMura = 0;
-        for (let p = 0; p < 9; p++) {
-            let hifzCount = 0, muraCount = 0;
-            for (let d = 0; d < 7; d++) {
-                const cell = weekData[p][d];
-                if (cell?.hifz?.status === '✓') hifzCount++;
-                if (cell?.murajaah?.status === '✓') muraCount++;
-            }
-            totalHifz += hifzCount;
-            totalMura += muraCount;
-            html += `<tr><td>${FIXED_NAMES[p]}</td><td>${hifzCount}</td><td>${muraCount}</td><td>${hifzCount + muraCount}</td></tr>`;
-        }
-        html += `<tr style="background:var(--stat-card-bg); font-weight:bold;"><td>المجموع</td><td>${totalHifz}</td><td>${totalMura}</td><td>${totalHifz + totalMura}</td></tr>`;
-        html += `</tbody></table>`;
-        document.getElementById('summaryContent').innerHTML = html;
-        document.getElementById('summaryModal').style.display = 'flex';
-    }
-
-    function showCopyModal() {
-        document.getElementById('targetMondayInput').value = formatYMD(new Date());
-        document.getElementById('copyWeekModal').style.display = 'flex';
-    }
-
-    function loadWeek(mondayDate) {
-        if (unsavedChanges && confirm("هناك تغييرات غير محفوظة. هل تريد حفظها قبل التبديل؟")) saveCurrentWeek(false);
-        else if (unsavedChanges) setUnsaved(false);
-        currentMonday = new Date(mondayDate);
-        currentMonday.setHours(0,0,0,0);
-        initWeekIfNeeded(currentMonday);
-        renderWeek();
-        updateStatistics();
+        setUnsaved(false);
+        updateStatus(`✅ تحميل ${formatYMD(currentMonday)}`);
+        updateStats();
         applySearchHighlight();
     }
 
-    function prevWeek() { if(currentMonday) { let d = new Date(currentMonday); d.setDate(d.getDate()-7); loadWeek(d); } }
-    function nextWeek() { if(currentMonday) { let d = new Date(currentMonday); d.setDate(d.getDate()+7); loadWeek(d); } }
-    function goCurrentWeek() { loadWeek(getTodayMonday()); }
-
-    function copyFromPrevious() {
-        if (!currentMonday) return;
-        if (unsavedChanges && confirm("توجد تغييرات غير محفوظة. هل تريد حفظها قبل النسخ؟")) saveCurrentWeek(false);
-        const prevMon = new Date(currentMonday); prevMon.setDate(prevMon.getDate()-7);
-        const prevKey = formatYMD(prevMon), currKey = formatYMD(currentMonday);
-        if (!weekDatabase[prevKey]) initWeekIfNeeded(prevMon);
-        const prevData = weekDatabase[prevKey];
-        if (!prevData) { updateStatus("لا توجد بيانات للأسبوع الماضي", true); return; }
-        weekDatabase[currKey] = JSON.parse(JSON.stringify(prevData));
-        persistWeekData();
-        renderWeek();
-        setUnsaved(false);
-        updateStatus(`تم نسخ بيانات الأسبوع الماضي (${formatYMD(prevMon)})`);
-        updateStatistics();
+    // ============================================================
+    // SUMMARY, MONTHLY, COPY, CSV, PDF, PRINT, EXPORT, IMPORT, RESET
+    // ============================================================
+    function showSummary(){
+        const wd=getCurrentWeekData(); if(!wd) return;
+        let html=`<table class="summary-table"><thead><tr><th>الطالب</th><th>حفظ ✓</th><th>مراجعة ✓</th><th>الإجمالي</th><th>%</th></tr></thead><tbody>`;
+        let th=0,tm=0; for(let p=0;p<9;p++){ let h=0,m=0; for(let d=0;d<7;d++){ const cell=wd[p][d]; if(cell?.hifz?.status==='✓') h++; if(cell?.murajaah?.status==='✓') m++; } th+=h; tm+=m; const pct=Math.round(((h+m)/14)*100); html+=`<tr><td>${FIXED_NAMES[p]}</td><td>${h}</td><td>${m}</td><td>${h+m}</td><td>${pct}%</td></tr>`; }
+        html+=`<tr style="background:var(--bg-card);font-weight:bold;"><td>المجموع</td><td>${th}</td><td>${tm}</td><td>${th+tm}</td><td>${Math.round(((th+tm)/(9*14))*100)}%</td></tr></tbody></table>`;
+        document.getElementById('summaryContent').innerHTML=html; document.getElementById('summaryModal').style.display='flex';
     }
 
-    function clearCurrentWeek() {
-        if (!currentMonday) return;
-        if (confirm(`هل تريد تفريغ جميع بيانات أسبوع ${formatYMD(currentMonday)}؟`)) {
-            weekDatabase[formatYMD(currentMonday)] = getEmptyWeek();
-            persistWeekData();
-            renderWeek();
-            setUnsaved(false);
-            updateStatus(`تم تفريغ الأسبوع ${formatYMD(currentMonday)}`);
-            updateStatistics();
-        }
+    function showMonthlyReport(){
+        if(!currentMonday) return; const d=new Date(currentMonday); const month=d.getMonth(); const year=d.getFullYear();
+        let html=`<div class="monthly-grid">`; let tw=0,th=0,tm=0; let start=new Date(year,month,1); let end=new Date(year,month+1,0); let mon=getMonday(start);
+        while(mon<=end){ const key=formatYMD(mon); if(weekDatabase[key]){ const wd=weekDatabase[key]; let h=0,m=0; for(let p=0;p<9;p++){ for(let day=0;day<7;day++){ const cell=wd[p]?.[day]; if(cell?.hifz?.status==='✓') h++; if(cell?.murajaah?.status==='✓') m++; } } th+=h; tm+=m; tw++; html+=`<div class="monthly-card"><div class="week-label">الأسبوع ${tw}</div><div class="week-stats">✅ ${h} / 🔄 ${m}</div></div>`; } mon=new Date(mon); mon.setDate(mon.getDate()+7); }
+        html+=`</div><div style="margin-top:0.8rem;font-weight:bold;text-align:center;">الإجمالي: ✅ ${th} حفظ | 🔄 ${tm} مراجعة | 📊 ${th+tm}</div>`;
+        document.getElementById('monthlyContent').innerHTML=html; document.getElementById('monthlyModal').style.display='flex';
     }
 
-    async function generatePDF() {
-        if (unsavedChanges && confirm("توجد تغييرات غير محفوظة. احفظها قبل إنشاء التقرير؟")) saveCurrentWeek(false);
-        const elementToPrint = document.createElement('div');
-        elementToPrint.style.backgroundColor = "white";
-        elementToPrint.style.padding = "25px";
-        elementToPrint.style.fontFamily = "'Segoe UI', 'Roboto', sans-serif";
-        elementToPrint.style.direction = "rtl";
+    function showCopyModal(){ document.getElementById('targetMondayInput').value=formatYMD(new Date()); document.getElementById('copyWeekModal').style.display='flex'; }
+    function copyCurrentWeekTo(target){ if(!currentMonday) return; const srcKey=formatYMD(currentMonday); const src=weekDatabase[srcKey]; if(!src){ updateStatus("لا توجد بيانات",true); return false; } const tgtKey=formatYMD(target); weekDatabase[tgtKey]=JSON.parse(JSON.stringify(src)); if(currentUser) saveToFirebase(); else saveToLocalStorage(); updateStatus(`✅ نسخ ${srcKey} → ${tgtKey}`); return true; }
 
-        const headerClone = document.querySelector('.header').cloneNode(true);
-        headerClone.style.background = "#2c5a7a";
-        headerClone.style.marginBottom = "20px";
-        headerClone.style.borderRadius = "16px";
-        const weekRangeClone = document.getElementById('weekRangeDisplay').cloneNode(true);
-        weekRangeClone.style.fontSize = "12px";
-        weekRangeClone.style.margin = "10px 0";
-        const tableClone = document.querySelector('.week-table').cloneNode(true);
-        tableClone.style.width = "100%";
-        tableClone.style.fontSize = "9px";
-
-        tableClone.querySelectorAll('.status-btn').forEach(btn => {
-            const span = document.createElement('span');
-            span.textContent = btn.textContent;
-            span.style.display = "inline-block";
-            span.style.minWidth = "28px";
-            span.style.textAlign = "center";
-            span.style.fontWeight = "bold";
-            span.style.backgroundColor = btn.classList.contains('completed') ? "#2e9c7a" : "#e06868";
-            span.style.color = "white";
-            span.style.padding = "4px 8px";
-            span.style.borderRadius = "12px";
-            btn.parentNode.replaceChild(span, btn);
-        });
-        tableClone.querySelectorAll('.task-input').forEach(inp => {
-            const txt = document.createElement('span');
-            txt.textContent = inp.value || "—";
-            txt.style.display = "block";
-            txt.style.padding = "4px";
-            txt.style.border = "1px solid #ddd";
-            txt.style.borderRadius = "8px";
-            txt.style.backgroundColor = "#f9f9f9";
-            inp.parentNode.replaceChild(txt, inp);
-        });
-
-        const namesClone = document.querySelector('.names-panel').cloneNode(true);
-        namesClone.style.marginTop = "20px";
-        elementToPrint.appendChild(headerClone);
-        elementToPrint.appendChild(weekRangeClone);
-        elementToPrint.appendChild(tableClone);
-        elementToPrint.appendChild(namesClone);
-        const footerPdf = document.createElement('div');
-        footerPdf.style.textAlign = "center";
-        footerPdf.style.fontSize = "8px";
-        footerPdf.style.marginTop = "20px";
-        footerPdf.style.color = "#555";
-        footerPdf.innerHTML = `تم التصدير في ${new Date().toLocaleString('ar-EG')} · نظام الحفظ والمراجعة`;
-        elementToPrint.appendChild(footerPdf);
-
-        const opt = { margin: [0.5,0.5,0.5,0.5], filename: `تقرير_الأسبوع_${formatYMD(currentMonday)}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a3', orientation: 'landscape' } };
-        updateStatus("جاري إنشاء التقرير...");
-        try {
-            await html2pdf().set(opt).from(elementToPrint).save();
-            updateStatus("✅ تم إنشاء تقرير PDF بنجاح");
-        } catch(e) { updateStatus("❌ خطأ أثناء إنشاء PDF", true); }
+    function exportCSV(){
+        saveCurrentWeek(false); const wd=getCurrentWeekData(); if(!wd) return;
+        let csv='الطالب,اليوم,حفظ_من_سورة,حفظ_إلى_سورة,حفظ_من_آية,حفظ_إلى_آية,حفظ_الحالة,مراجعة_من_سورة,مراجعة_إلى_سورة,مراجعة_من_آية,مراجعة_إلى_آية,مراجعة_الحالة,تسميع\n';
+        for(let p=0;p<9;p++){ for(let d=0;d<7;d++){ const cell=wd[p][d]||{hifz:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},murajaah:{fromSurah:"",toSurah:"",fromAyah:"",toAyah:"",status:"✗"},sebutan:""}; const h=cell.hifz; const m=cell.murajaah; csv+=`${FIXED_NAMES[p]},${dayNames[d]},${h.fromSurah},${h.toSurah},${h.fromAyah},${h.toAyah},${h.status},${m.fromSurah},${m.toSurah},${m.fromAyah},${m.toAyah},${m.status},${cell.sebutan}\n`; } }
+        const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`تقرير_${formatYMD(currentMonday)}.csv`; a.click(); URL.revokeObjectURL(url); updateStatus("📊 CSV");
     }
 
-    function renderFixedNames() {
-        document.getElementById('fixedNamesGrid').innerHTML = FIXED_NAMES.map(n => `<div class="fixed-name">${escapeHtml(n)}</div>`).join('');
+    function exportAllData(){ saveCurrentWeek(false); const dataStr=JSON.stringify(weekDatabase,null,2); const blob=new Blob([dataStr],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`backup_${formatYMD(new Date())}.json`; a.click(); URL.revokeObjectURL(url); updateStatus("📁 JSON"); }
+    function importDataFromFile(file){ const reader=new FileReader(); reader.onload=function(e){ try{ const imported=JSON.parse(e.target.result); if(typeof imported==='object'&&imported!==null){ weekDatabase=imported; for(let key in weekDatabase){ if(Array.isArray(weekDatabase[key])) weekDatabase[key]=migrateData(weekDatabase[key]); } if(currentUser) saveToFirebase(); else saveToLocalStorage(); if(currentMonday){ const key=formatYMD(currentMonday); if(!weekDatabase[key]) initWeekIfNeeded(currentMonday); renderWeek(); updateStats(); } updateStatus("📂 استيراد ناجح"); } else { throw new Error("Invalid"); } } catch(err){ updateStatus("❌ ملف غير صالح",true); } }; reader.readAsText(file); }
+    function resetAllData(){ if(confirm("⚠️ حذف كل البيانات نهائياً؟")){ if(confirm("تأكيد نهائي؟")){ weekDatabase={}; if(currentUser) saveToFirebase(); else saveToLocalStorage(); currentMonday=getTodayMonday(); initWeekIfNeeded(currentMonday); renderWeek(); updateStats(); setUnsaved(false); updateStatus("🗑️ تم الحذف"); } } }
+    function printWeek(){ saveCurrentWeek(false); window.print(); }
+
+    async function generatePDF(){
+        if(unsavedChanges&&confirm("احفظ قبل PDF؟")) saveCurrentWeek(false);
+        const el=document.createElement('div'); el.style.backgroundColor="white"; el.style.padding="25px"; el.style.fontFamily="'Segoe UI','Roboto',sans-serif"; el.style.direction="rtl";
+        const headerHtml = `<div style="text-align:center; margin-bottom:20px; border-bottom:2px solid #c9a84c; padding-bottom:15px;"><h2 style="margin:0; color:#0f2a3d;">${appSettings.institution}</h2><p style="margin:4px 0; font-size:14px;">${appSettings.teacher} · ${appSettings.year}</p><p style="margin:4px 0; font-size:12px; color:#555;">${appSettings.notes||''}</p><p style="margin:4px 0; font-size:11px; color:#777;">${document.getElementById('weekRangeDisplay').textContent}</p></div>`;
+        const hClone=document.createElement('div'); hClone.innerHTML=headerHtml;
+        const tClone=document.querySelector('.days-container').cloneNode(true);
+        tClone.style.display='flex'; tClone.style.flexDirection='column'; tClone.style.gap='12px';
+        tClone.querySelectorAll('.status-btn').forEach(btn=>{ const span=document.createElement('span'); span.textContent=btn.textContent; span.style.display="inline-block"; span.style.minWidth="22px"; span.style.textAlign="center"; span.style.fontWeight="bold"; span.style.backgroundColor=btn.classList.contains('completed')?"#2d7d6e":"#d47a7a"; span.style.color="white"; span.style.padding="2px 4px"; span.style.borderRadius="4px"; btn.parentNode.replaceChild(span,btn); });
+        tClone.querySelectorAll('.task-select,.task-input,.sebutan-input').forEach(el2=>{ const txt=document.createElement('span'); txt.textContent=el2.value||"—"; txt.style.display="inline-block"; txt.style.padding="2px 4px"; txt.style.border="1px solid #ddd"; txt.style.borderRadius="4px"; txt.style.backgroundColor="#f9f9f9"; el2.parentNode.replaceChild(txt,el2); });
+        tClone.querySelectorAll('.day-actions,.mark-all-complete,.mark-all-incomplete').forEach(el2=>el2.remove());
+        const nClone=document.querySelector('.names-panel').cloneNode(true);
+        el.appendChild(hClone); el.appendChild(tClone); el.appendChild(nClone);
+        const foot=document.createElement('div'); foot.style.textAlign="center"; foot.style.fontSize="8px"; foot.style.marginTop="20px"; foot.style.color="#555"; foot.innerHTML=`${appSettings.institution} · ${appSettings.teacher} · ${appSettings.year}<br>تم التصدير ${new Date().toLocaleString('ar-EG')} · التوقيع: _________ · الختم: _________`;
+        el.appendChild(foot);
+        const opt={margin:[0.5,0.5,0.5,0.5],filename:`تقرير_${formatYMD(currentMonday)}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2},jsPDF:{unit:'in',format:'a4',orientation:'landscape'}};
+        updateStatus("⏳ جاري...");
+        try{ await html2pdf().set(opt).from(el).save(); updateStatus("✅ PDF"); } catch(e){ updateStatus("❌ خطأ",true); }
     }
 
-    function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;')); }
+    // ============================================================
+    // DARK MODE, SEARCH, MODALS
+    // ============================================================
+    function initDarkMode(){ const dm=localStorage.getItem('darkMode')==='enabled'; if(dm) document.body.classList.add('dark'); document.getElementById('darkModeToggle').addEventListener('click',()=>{ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')?'enabled':'disabled'); renderWeek(); applySearchHighlight(); }); }
+    function setupSearch(){ const inp=document.getElementById('searchInput'); const clr=document.getElementById('clearSearchBtn'); inp.addEventListener('input',(e)=>{ currentSearchTerm=e.target.value; applySearchHighlight(); }); clr.addEventListener('click',()=>{ inp.value=''; currentSearchTerm=''; applySearchHighlight(); }); }
 
-    function renderWeek() {
-        if (!currentMonday) return;
-        const weekData = getCurrentWeekData();
-        const startD = new Date(currentMonday);
-        const endD = new Date(currentMonday); endD.setDate(endD.getDate() + 6);
-        document.getElementById('weekRangeDisplay').innerHTML = `📅 ${formatYMD(startD)} – ${formatYMD(endD)}`;
-
-        let theadHtml = `<table><th style="min-width:140px;">اسم الطالب</th>`;
-        for (let i = 0; i < 7; i++) {
-            const dayDate = new Date(currentMonday);
-            dayDate.setDate(currentMonday.getDate() + i);
-            const greg = formatDateReadable(dayDate);
-            const hijri = getHijriDate(dayDate);
-            theadHtml += `<th>${dayNames[i]}<br><span style="font-size:0.6rem; font-weight:300;">${greg}</span><br><span style="font-size:0.6rem; color:#2c7a6e;">${hijri}</span></th>`;
-        }
-        theadHtml += `</tr>`;
-        document.getElementById('tableHead').innerHTML = theadHtml;
-
-        let tbody = '';
-        for (let p = 0; p < 9; p++) {
-            tbody += `<tr><td class="person-col"><strong>${escapeHtml(FIXED_NAMES[p])}</strong></td>`;
-            for (let d = 0; d < 7; d++) {
-                const cell = weekData[p][d] || { hifz: { text: "", status: "✗" }, murajaah: { text: "", status: "✗" }, sebutan: "" };
-                const h = cell.hifz || { text: "", status: "✗" };
-                const m = cell.murajaah || { text: "", status: "✗" };
-                const s = cell.sebutan || "";
-                const hifzClass = (h.status === '✓') ? 'completed' : 'incomplete';
-                const muraClass = (m.status === '✓') ? 'completed' : 'incomplete';
-                tbody += `<td class="day-cell">
-                    <div class="task-block">
-                        <div>
-                            <div class="field-label-sm">📖 حفظ</div>
-                            <div class="task-group">
-                                <input type="text" id="hifz_txt_${p}_${d}" class="task-input" value="${escapeHtml(h.text)}" placeholder="الجزء / السورة">
-                                <button class="status-btn ${hifzClass}" id="hifz_status_${p}_${d}" data-status="${h.status}">${h.status}</button>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="field-label-sm">🔄 مراجعة</div>
-                            <div class="task-group">
-                                <input type="text" id="mura_txt_${p}_${d}" class="task-input" value="${escapeHtml(m.text)}" placeholder="المراجعة / التسميع">
-                                <button class="status-btn ${muraClass}" id="mura_status_${p}_${d}" data-status="${m.status}">${m.status}</button>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="field-label-sm">🗣️ تسميع / تلاوة</div>
-                            <input type="text" id="sebutan_txt_${p}_${d}" class="task-input" value="${escapeHtml(s)}" placeholder="القراءة">
-                        </div>
-                    </div>
-                  </td>`;
-            }
-            tbody += `</tr>`;
-        }
-        document.getElementById('tableBody').innerHTML = tbody;
-
-        for (let p = 0; p < 9; p++) {
-            for (let d = 0; d < 7; d++) {
-                const hifzInp = document.getElementById(`hifz_txt_${p}_${d}`);
-                const muraInp = document.getElementById(`mura_txt_${p}_${d}`);
-                const sebInp = document.getElementById(`sebutan_txt_${p}_${d}`);
-                const hBtn = document.getElementById(`hifz_status_${p}_${d}`);
-                const mBtn = document.getElementById(`mura_status_${p}_${d}`);
-
-                const mark = () => setUnsaved(true);
-                if (hifzInp) hifzInp.addEventListener('input', mark);
-                if (muraInp) muraInp.addEventListener('input', mark);
-                if (sebInp) sebInp.addEventListener('input', mark);
-                if (hBtn) hBtn.addEventListener('click', () => toggleStatus(hBtn));
-                if (mBtn) mBtn.addEventListener('click', () => toggleStatus(mBtn));
-            }
-        }
-        setUnsaved(false);
-        updateStatus(`✅ تم تحميل أسبوع ${formatYMD(currentMonday)}`);
+    function initModals(){
+        const sm=document.getElementById('summaryModal'); const mm=document.getElementById('monthlyModal'); const cm=document.getElementById('copyWeekModal'); const settingsModal=document.getElementById('settingsModal'); const helpModal=document.getElementById('helpModal');
+        document.getElementById('summaryBtn').onclick=showSummary; document.getElementById('monthlyReportBtn').onclick=showMonthlyReport; document.getElementById('copyToWeekBtn').onclick=showCopyModal;
+        document.getElementById('settingsBtn').onclick=()=>{ loadSettings(); settingsModal.style.display='flex'; };
+        document.getElementById('helpBtn').onclick=()=>helpModal.style.display='flex';
+        document.getElementById('closeModalBtn').onclick=()=>sm.style.display='none';
+        document.getElementById('closeMonthlyBtn').onclick=()=>mm.style.display='none';
+        document.getElementById('closeCopyModalBtn').onclick=()=>cm.style.display='none';
+        document.getElementById('closeSettingsBtn').onclick=()=>settingsModal.style.display='none';
+        document.getElementById('cancelSettingsBtn').onclick=()=>settingsModal.style.display='none';
+        document.getElementById('saveSettingsBtn').onclick=saveSettings;
+        document.getElementById('closeHelpBtn').onclick=()=>helpModal.style.display='none';
+        window.onclick=(e)=>{ if(e.target===sm) sm.style.display='none'; if(e.target===mm) mm.style.display='none'; if(e.target===cm) cm.style.display='none'; if(e.target===settingsModal) settingsModal.style.display='none'; if(e.target===helpModal) helpModal.style.display='none'; };
+        document.getElementById('cancelCopyBtn').onclick=()=>cm.style.display='none';
+        document.getElementById('confirmCopyBtn').onclick=()=>{ const td=new Date(document.getElementById('targetMondayInput').value); if(isNaN(td.getTime())){ updateStatus("❌ تاريخ غير صالح",true); return; } const target=getMonday(td); if(copyCurrentWeekTo(target)) cm.style.display='none'; };
     }
 
-    function initDarkMode() {
-        const darkMode = localStorage.getItem('darkMode') === 'enabled';
-        if (darkMode) document.body.classList.add('dark');
-        document.getElementById('darkModeToggle').addEventListener('click', () => {
-            document.body.classList.toggle('dark');
-            localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
-            renderWeek();
-            applySearchHighlight();
-        });
-    }
-
-    function setupSearch() {
-        const searchInput = document.getElementById('searchInput');
-        const clearBtn = document.getElementById('clearSearchBtn');
-        searchInput.addEventListener('input', (e) => {
-            currentSearchTerm = e.target.value;
-            applySearchHighlight();
-        });
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            currentSearchTerm = '';
-            applySearchHighlight();
-        });
-    }
-
-    function initModals() {
-        const summaryModal = document.getElementById('summaryModal');
-        const copyModal = document.getElementById('copyWeekModal');
-        document.getElementById('summaryBtn').onclick = showSummary;
-        document.getElementById('copyToWeekBtn').onclick = showCopyModal;
-        document.getElementById('closeModalBtn').onclick = () => summaryModal.style.display = 'none';
-        document.getElementById('closeCopyModalBtn').onclick = () => copyModal.style.display = 'none';
-        window.onclick = (e) => {
-            if (e.target === summaryModal) summaryModal.style.display = 'none';
-            if (e.target === copyModal) copyModal.style.display = 'none';
-        };
-        document.getElementById('cancelCopyBtn').onclick = () => copyModal.style.display = 'none';
-        document.getElementById('confirmCopyBtn').onclick = () => {
-            const targetDate = new Date(document.getElementById('targetMondayInput').value);
-            if (isNaN(targetDate.getTime())) {
-                updateStatus("❌ تاريخ غير صالح", true);
-                return;
-            }
-            const targetMonday = getMonday(targetDate);
-            if (copyCurrentWeekTo(targetMonday)) copyModal.style.display = 'none';
-        };
-    }
-
-    function init() {
-        loadStorage();
-        currentMonday = getTodayMonday();
-        initWeekIfNeeded(currentMonday);
-        renderFixedNames();
-        renderWeek();
-        updateStatistics();
-        initDarkMode();
-        setupSearch();
-        startAutoSave();
-        initModals();
-
-        document.getElementById('prevWeekBtn').onclick = prevWeek;
-        document.getElementById('nextWeekBtn').onclick = nextWeek;
-        document.getElementById('currentWeekBtn').onclick = goCurrentWeek;
-        document.getElementById('saveWeekBtn').onclick = () => saveCurrentWeek(true);
-        document.getElementById('extraSaveBtn').onclick = () => saveCurrentWeek(true);
-        document.getElementById('copyPrevBtn').onclick = copyFromPrevious;
-        document.getElementById('clearWeekBtn').onclick = clearCurrentWeek;
-        document.getElementById('pdfReportBtn').onclick = generatePDF;
-        document.getElementById('exportDataBtn').onclick = exportAllData;
-        document.getElementById('printBtn').onclick = printWeek;
-        document.getElementById('resetAllBtn').onclick = resetAllData;
-        document.getElementById('importDataBtn').onclick = () => document.getElementById('fileInput').click();
-        document.getElementById('fileInput').onchange = (e) => {
-            if (e.target.files.length) importDataFromFile(e.target.files[0]);
-            e.target.value = '';
-        };
-
-        window.onbeforeunload = (e) => { if (unsavedChanges) { e.preventDefault(); e.returnValue = "لديك تغييرات غير محفوظة."; return e.returnValue; } };
+    // ============================================================
+    // INIT
+    // ============================================================
+    function init(){
+        loadSettings();
+        loadFromLocalStorage(); currentMonday=getTodayMonday(); initWeekIfNeeded(currentMonday); renderFixedNames(); renderWeek(); updateStats(); initDarkMode(); setupSearch(); startAutoSave(); initModals();
+        document.getElementById('loginBtn').onclick=()=>{ const e=document.getElementById('emailInput').value; const p=document.getElementById('passwordInput').value; if(e&&p) loginUser(e,p); else updateStatus("❌ أدخل البريد وكلمة المرور",true); };
+        document.getElementById('registerBtn').onclick=()=>{ const e=document.getElementById('emailInput').value; const p=document.getElementById('passwordInput').value; if(e&&p){ if(p.length<6){ updateStatus("❌ كلمة المرور 6 أحرف",true); return; } registerUser(e,p); } else updateStatus("❌ أدخل البريد وكلمة المرور",true); };
+        document.getElementById('logoutBtn').onclick=logoutUser;
+        auth.onAuthStateChanged(user=>updateAuthUI(user));
+        document.getElementById('prevWeekBtn').onclick=prevWeek; document.getElementById('nextWeekBtn').onclick=nextWeek; document.getElementById('currentWeekBtn').onclick=goCurrentWeek;
+        document.getElementById('saveWeekBtn').onclick=()=>saveCurrentWeek(true); document.getElementById('extraSaveBtn').onclick=()=>saveCurrentWeek(true);
+        document.getElementById('clearWeekBtn').onclick=()=>{ if(confirm(`تفريغ ${formatYMD(currentMonday)}؟`)){ weekDatabase[formatYMD(currentMonday)]=getEmptyWeek(); if(currentUser) saveToFirebase(); else saveToLocalStorage(); renderWeek(); setUnsaved(false); updateStats(); updateStatus("🗑️ تم التفريغ"); } };
+        document.getElementById('pdfReportBtn').onclick=generatePDF; document.getElementById('exportDataBtn').onclick=exportAllData; document.getElementById('printBtn').onclick=printWeek; document.getElementById('resetAllBtn').onclick=resetAllData;
+        document.getElementById('exportCSVBtn').onclick=exportCSV;
+        document.getElementById('importDataBtn').onclick=()=>document.getElementById('fileInput').click();
+        document.getElementById('fileInput').onchange=(e)=>{ if(e.target.files.length) importDataFromFile(e.target.files[0]); e.target.value=''; };
+        window.onbeforeunload=(e)=>{ if(unsavedChanges){ e.preventDefault(); e.returnValue="تغييرات غير محفوظة."; return e.returnValue; } };
     }
     init();
 </script>
